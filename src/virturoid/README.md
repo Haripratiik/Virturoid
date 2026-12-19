@@ -19,21 +19,28 @@ from virturoid.services.gene_compiler import compile_gene_to_mjcf
 from virturoid.services.morphology_composer import compose_robot
 import mujoco
 
-dog = compose_robot("a robot dog")                   # a body with 20 segments
-ground_and_repair(dog)                               # real materials, masses and motors, changed in place
-parts = build_bom(dog)["lines"]                      # the parts list
+dog = compose_robot("a robot dog")           # a body with 20 segments
+ground_and_repair(dog)                       # real materials, masses and motors
+parts = build_bom(dog)["lines"]              # the parts list
 model = mujoco.MjModel.from_xml_string(compile_gene_to_mjcf(dog))
-print(model.nu, "motors,", round(model.body_mass.sum(), 2), "kg")       # 14 motors, 12.96 kg
+print(model.nu, "motors,", round(model.body_mass.sum(), 2), "kg")
 
-fit = fit_gait_for_body(dog, bank=False)             # a gait of its own, searched in physics: one to two minutes
-print(fit["verdict"], fit["forward_m"], "m")         # CREDIBLE WALK 5.186 m
+fit = fit_gait_for_body(dog, bank=False)     # one to two minutes of search
+print(fit["verdict"], fit["forward_m"], "m")
+```
+
+```
+14 motors, 12.96 kg
+CREDIBLE WALK 5.186 m
 ```
 
 To start from a robot you already have, replace the first line:
 
 ```python
 from virturoid.services.robot_import import import_robot
-dog = import_robot("path/to/robot.urdf")["gene"]     # "warnings" in the same result says what was guessed or dropped
+
+result = import_robot("path/to/robot.urdf")
+dog = result["gene"]                         # result["warnings"]: guessed or dropped
 ```
 
 ## Where things are
