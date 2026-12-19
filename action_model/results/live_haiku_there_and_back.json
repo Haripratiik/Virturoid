@@ -1,0 +1,465 @@
+{
+ "what": "Claude Haiku drives on the live clock: over the trench to the green box and back",
+ "valid": 8,
+ "passes": 8,
+ "L1": true,
+ "with_check": 8,
+ "banked_first": 8,
+ "L2": true,
+ "jumps": 16,
+ "falls": 0,
+ "L3": true,
+ "hops": 13,
+ "hops_there": 6,
+ "jumps_there": 8,
+ "hops_back": 7,
+ "jumps_back": 8,
+ "rows": [
+  {
+   "ep": "ll_back_6164_s21",
+   "valid": true,
+   "lag": 0.0,
+   "det": 1.112,
+   "ok": true,
+   "why": "visited green box in order (at [82.0] s) of green box; ends 0.13 m from the start point (needs <= 0.75)",
+   "live_s": 108.02,
+   "calls": 2,
+   "think_s": 47.25,
+   "tokens": 75306,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 72.5199999999967
+    },
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 97.62000000002737
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopa",
+     "way": "there",
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.168,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopa",
+     "way": "back",
+     "hop": true,
+     "sync": 0.012,
+     "flight": 0.176,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6171_s22",
+   "valid": true,
+   "lag": 0.057,
+   "det": 1.154,
+   "ok": true,
+   "why": "visited green box in order (at [95.9] s) of green box; ends 0.14 m from the start point (needs <= 0.75)",
+   "live_s": 309.72,
+   "calls": 5,
+   "think_s": 137.01,
+   "tokens": 81991,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 86.12000000001332
+    },
+    {
+     "skill": "hopc",
+     "n": 36,
+     "crossed": 33,
+     "fell": 3,
+     "t": 142.72000000003018
+    },
+    {
+     "skill": "hop2",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 255.01999999976846
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "way": "there",
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.176,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hop2",
+     "way": "back",
+     "hop": false,
+     "sync": 0.0,
+     "flight": 0.092,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6164_s23",
+   "valid": true,
+   "lag": 0.077,
+   "det": 1.148,
+   "ok": true,
+   "why": "visited green box in order (at [81.0] s) of green box; ends 0.17 m from the start point (needs <= 0.75)",
+   "live_s": 188.52,
+   "calls": 5,
+   "think_s": 102.24,
+   "tokens": 79483,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 72.91999999999719
+    },
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 10,
+     "fell": 2,
+     "t": 118.0200000000523
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 157.819999999995
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopa",
+     "way": "there",
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.168,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "way": "back",
+     "hop": true,
+     "sync": 0.008,
+     "flight": 0.128,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6171_s24",
+   "valid": true,
+   "lag": 0.042,
+   "det": 1.138,
+   "ok": true,
+   "why": "visited green box in order (at [89.0] s) of green box; ends 0.19 m from the start point (needs <= 0.75)",
+   "live_s": 116.02,
+   "calls": 2,
+   "think_s": 48.13,
+   "tokens": 75495,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 81.02000000000709
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 103.62000000003471
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "way": "there",
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.132,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "way": "back",
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.112,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6164_s25",
+   "valid": true,
+   "lag": 0.171,
+   "det": 1.131,
+   "ok": true,
+   "why": "visited green box in order (at [90.2] s) of green box; ends 0.15 m from the start point (needs <= 0.75)",
+   "live_s": 138.12,
+   "calls": 3,
+   "think_s": 71.73,
+   "tokens": 76648,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 82.12000000000843
+    },
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 106.22000000003789
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopa",
+     "way": "there",
+     "hop": true,
+     "sync": 0.012,
+     "flight": 0.156,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopa",
+     "way": "back",
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.14,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6171_s26",
+   "valid": true,
+   "lag": 0.125,
+   "det": 1.094,
+   "ok": true,
+   "why": "visited green box in order (at [76.0] s) of green box; ends 0.11 m from the start point (needs <= 0.75)",
+   "live_s": 125.02,
+   "calls": 3,
+   "think_s": 57.27,
+   "tokens": 75651,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 65.91999999998863
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 93.62000000002249
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "way": "there",
+     "hop": false,
+     "sync": 0.036,
+     "flight": 0.08,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "way": "back",
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.12,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6164_s27",
+   "valid": true,
+   "lag": 0.052,
+   "det": 1.095,
+   "ok": true,
+   "why": "visited green box in order (at [78.2] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "live_s": 105.02,
+   "calls": 2,
+   "think_s": 43.79,
+   "tokens": 75628,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 68.41999999999169
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 92.92000000002163
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "way": "there",
+     "hop": true,
+     "sync": 0.008,
+     "flight": 0.116,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "way": "back",
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.116,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "ll_back_6171_s28",
+   "valid": true,
+   "lag": 0.085,
+   "det": 1.128,
+   "ok": true,
+   "why": "visited green box in order (at [85.4] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "live_s": 155.32,
+   "calls": 4,
+   "think_s": 85.72,
+   "tokens": 76876,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 36,
+     "crossed": 35,
+     "fell": 1,
+     "t": 75.62000000000049
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 121.6200000000567
+    }
+   ],
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "way": "there",
+     "hop": false,
+     "sync": 0.248,
+     "flight": 0.076,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "way": "back",
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.124,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  }
+ ]
+}

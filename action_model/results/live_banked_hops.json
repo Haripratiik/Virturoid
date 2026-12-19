@@ -1,0 +1,592 @@
+{
+ "what": "hops found from words, banked, then called by name in the live runtime (fixed plan)",
+ "episodes": [
+  {
+   "ep": "lh_hopa4_6131_s1",
+   "key": "hopa4@6131",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.58 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopa4_6131_s1",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 83.42,
+     "t_sw": 1.0200000000012466,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.7
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.212,
+     "deep_cm": 0.0,
+     "rise_cm": 11.4,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopa4 with the nose 0.122 m before the near edge (believed), 1.02 s after the skill's start"
+   ],
+   "lag": 0.101,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopa4_6131_s2",
+   "key": "hopa4@6131",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.55 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopa4_6131_s2",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 82.22,
+     "t_sw": 1.1200000000013688,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.8
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.2,
+     "deep_cm": 0.0,
+     "rise_cm": 9.4,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopa4 with the nose 0.120 m before the near edge (believed), 1.12 s after the skill's start"
+   ],
+   "lag": 0.234,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopa4_6154_s1",
+   "key": "hopa4@6154",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.53 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopa4_6154_s1",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 87.42,
+     "t_sw": 1.2400000000015154,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.78
+     },
+     "done": true,
+     "sync": 0.336,
+     "flight": 0.004,
+     "deep_cm": 0.0,
+     "rise_cm": 13.1,
+     "hop": false
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopa4 with the nose 0.123 m before the near edge (believed), 1.24 s after the skill's start"
+   ],
+   "lag": 0.309,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopa4_6154_s2",
+   "key": "hopa4@6154",
+   "seed": 2,
+   "valid": true,
+   "ok": false,
+   "why": "ends 2.71 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "7/12 crossed, 5 fell",
+   "first": "refused",
+   "jumps": [],
+   "no_burst": [],
+   "burst_words": [],
+   "lag": 0.0,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopa4_6158_s1",
+   "key": "hopa4@6158",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.55 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopa4_6158_s1",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 87.32,
+     "t_sw": 1.2000000000014666,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.98
+     },
+     "done": true,
+     "sync": 0.012,
+     "flight": 0.16,
+     "deep_cm": 0.0,
+     "rise_cm": 9.0,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopa4 with the nose 0.100 m before the near edge (believed), 1.20 s after the skill's start"
+   ],
+   "lag": 0.0,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopa4_6158_s2",
+   "key": "hopa4@6158",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.53 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopa4_6158_s2",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 80.72,
+     "t_sw": 1.0600000000012955,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.84
+     },
+     "done": true,
+     "sync": 0.012,
+     "flight": 0.16,
+     "deep_cm": 0.0,
+     "rise_cm": 8.7,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopa4 with the nose 0.100 m before the near edge (believed), 1.06 s after the skill's start"
+   ],
+   "lag": 0.024,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc3_6131_s1",
+   "key": "hopc3@6131",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.55 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc3_6131_s1",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 89.02,
+     "t_sw": 2.0000000000024443,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.68
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.084,
+     "deep_cm": 0.0,
+     "rise_cm": 3.7,
+     "hop": false
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc3 with the nose 0.092 m before the near edge (believed), 2.00 s after the skill's start"
+   ],
+   "lag": 0.324,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc3_6131_s2",
+   "key": "hopc3@6131",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.54 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc3_6131_s2",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 91.32,
+     "t_sw": 2.040000000002493,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.72
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.108,
+     "deep_cm": 0.0,
+     "rise_cm": 4.9,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc3 with the nose 0.087 m before the near edge (believed), 2.04 s after the skill's start"
+   ],
+   "lag": 0.0,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc3_6158_s1",
+   "key": "hopc3@6158",
+   "seed": 1,
+   "valid": true,
+   "ok": false,
+   "why": "ends 2.83 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "34/36 crossed, 2 fell",
+   "first": "refused",
+   "jumps": [],
+   "no_burst": [],
+   "burst_words": [],
+   "lag": 0.0,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc3_6158_s2",
+   "key": "hopc3@6158",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.53 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc3_6158_s2",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 86.22,
+     "t_sw": 1.6200000000019799,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.36
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.124,
+     "deep_cm": 0.0,
+     "rise_cm": 7.2,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc3 with the nose 0.087 m before the near edge (believed), 1.62 s after the skill's start"
+   ],
+   "lag": 0.171,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc4_6131_s1",
+   "key": "hopc4@6131",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.53 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "35/36 crossed, 1 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc4_6131_s1",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 89.92,
+     "t_sw": 1.4800000000018088,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.18
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.116,
+     "deep_cm": 0.0,
+     "rise_cm": 6.1,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc4 with the nose 0.087 m before the near edge (believed), 1.48 s after the skill's start"
+   ],
+   "lag": 0.0,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc4_6131_s2",
+   "key": "hopc4@6131",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.54 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc4_6131_s2",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 92.82,
+     "t_sw": 1.400000000001711,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.1
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.108,
+     "deep_cm": 0.0,
+     "rise_cm": 4.8,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc4 with the nose 0.088 m before the near edge (believed), 1.40 s after the skill's start"
+   ],
+   "lag": 0.358,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc4_6154_s1",
+   "key": "hopc4@6154",
+   "seed": 1,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.51 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc4_6154_s1",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 99.12,
+     "t_sw": 1.220000000001491,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.92
+     },
+     "done": true,
+     "sync": 0.016,
+     "flight": 0.132,
+     "deep_cm": 0.0,
+     "rise_cm": 7.9,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc4 with the nose 0.112 m before the near edge (believed), 1.22 s after the skill's start"
+   ],
+   "lag": 0.162,
+   "det": 5.65,
+   "jumps_error": null
+  },
+  {
+   "ep": "lh_hopc4_6154_s2",
+   "key": "hopc4@6154",
+   "seed": 2,
+   "valid": true,
+   "ok": true,
+   "why": "ends 0.51 m from the green box's centre (needs <= 0.75)",
+   "fell": false,
+   "check": "12/12 crossed, 0 fell",
+   "first": "approved",
+   "jumps": [
+    {
+     "ep": "lh_hopc4_6154_s2",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 89.82,
+     "t_sw": 1.3800000000016865,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.08
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.176,
+     "deep_cm": 0.0,
+     "rise_cm": 10.1,
+     "hop": true
+    }
+   ],
+   "no_burst": [],
+   "burst_words": [
+    "burst of hopc4 with the nose 0.113 m before the near edge (believed), 1.38 s after the skill's start"
+   ],
+   "lag": 0.136,
+   "det": 5.65,
+   "jumps_error": null
+  }
+ ],
+ "n_valid": 14,
+ "n_scored": 14,
+ "jumps_per_skill": {
+  "hopa4@6131": 2,
+  "hopa4@6154": 1,
+  "hopa4@6158": 2,
+  "hopc3@6131": 2,
+  "hopc3@6158": 1,
+  "hopc4@6131": 2,
+  "hopc4@6154": 2
+ },
+ "hops": 10,
+ "falls": 0,
+ "H1": {
+  "hops": 10,
+  "jumps": 12,
+  "bar": 9,
+  "expected": 10.649775,
+  "holds": true
+ },
+ "H2": {
+  "falls": 0,
+  "holds": true
+ },
+ "H3": {
+  "approved": 12,
+  "of": 14,
+  "bar": 6,
+  "median": 9.0,
+  "holds": true
+ },
+ "H4": {
+  "passed": 12,
+  "of": 14,
+  "need": 10,
+  "holds": true
+ }
+}

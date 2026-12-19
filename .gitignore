@@ -21,6 +21,8 @@ models/*
 !models/learned_quadruped.composed.npz
 # Keep the 22KB velocity-conditioned policy so nav_learned's closed-loop maze-follow works out-of-the-box
 !models/morph_frog_vel.npz
+# The action model's one locked network: the demo, the tests and the live runtime all load it
+!action_model/nets/z.npz
 *.stl
 *.stl.b64
 *.step
@@ -30,6 +32,14 @@ models/*
 *.log
 *.err.log
 *.out.log
+
+# What the action model writes when it runs: episodes, pictures, textures it draws itself, checkpoints
+action_model/runs/
+action_model/rt_assets/
+train_out/
+
+# Private reading notes
+research_notes/
 
 # Local scratch / experiments (not part of the product)
 tmp_*.py

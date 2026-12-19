@@ -1,0 +1,487 @@
+{
+ "what": "Claude Haiku drives on the live clock: to the orange box beyond two trenches",
+ "valid": 8,
+ "passes": 7,
+ "O1": true,
+ "with_check": 8,
+ "banked_first": 7,
+ "O2": true,
+ "falls": 0,
+ "O3": true,
+ "trench2": {
+  "hopped": 3,
+  "walked round": 5,
+  "other": 0,
+  "not reached": 0
+ },
+ "hops_t1": 6,
+ "jumps_t1": 8,
+ "hops_t2": 3,
+ "jumps_t2": 3,
+ "rows": [
+  {
+   "ep": "lo_orange_6164_s31",
+   "valid": true,
+   "lag": 0.137,
+   "det": 1.115,
+   "ok": true,
+   "why": "ends 0.59 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 208.72,
+   "calls": 4,
+   "think_s": 92.34,
+   "tokens": 81046,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 36,
+     "crossed": 32,
+     "fell": 4,
+     "t": 110.62000000004326,
+     "trench": 1
+    },
+    {
+     "skill": "hopc",
+     "n": 36,
+     "crossed": 35,
+     "fell": 1,
+     "t": 148.62000000001643,
+     "trench": 1
+    }
+   ],
+   "learns": [],
+   "trench2": "walked round",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.132,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6171_s32",
+   "valid": true,
+   "lag": 0.277,
+   "det": 1.112,
+   "ok": true,
+   "why": "ends 0.49 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 203.12,
+   "calls": 4,
+   "think_s": 83.13,
+   "tokens": 80396,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 142.22000000003135,
+     "trench": 1
+    }
+   ],
+   "learns": [],
+   "trench2": "walked round",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.0,
+     "flight": 0.12,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6164_s33",
+   "valid": true,
+   "lag": 0.279,
+   "det": 1.122,
+   "ok": true,
+   "why": "ends 0.62 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 209.92,
+   "calls": 4,
+   "think_s": 94.11,
+   "tokens": 78574,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 101.22000000003177,
+     "trench": 1
+    },
+    {
+     "skill": "hopa",
+     "n": 36,
+     "crossed": 35,
+     "fell": 1,
+     "t": 179.01999999994558,
+     "trench": 2
+    }
+   ],
+   "learns": [],
+   "trench2": "hopped",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopa",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.012,
+     "flight": 0.196,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopa",
+     "trench": 2,
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.176,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6171_s34",
+   "valid": true,
+   "lag": 0.259,
+   "det": 1.116,
+   "ok": true,
+   "why": "ends 0.48 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 136.72,
+   "calls": 2,
+   "think_s": 40.24,
+   "tokens": 75440,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 100.22000000003055,
+     "trench": 1
+    }
+   ],
+   "learns": [],
+   "trench2": "walked round",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.016,
+     "flight": 0.112,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6164_s35",
+   "valid": true,
+   "lag": 0.336,
+   "det": 1.157,
+   "ok": true,
+   "why": "ends 0.62 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 281.72,
+   "calls": 6,
+   "think_s": 128.99,
+   "tokens": 84994,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 12,
+     "crossed": 10,
+     "fell": 2,
+     "t": 99.82000000003006,
+     "trench": 1
+    },
+    {
+     "skill": "hopc",
+     "n": 36,
+     "crossed": 34,
+     "fell": 2,
+     "t": 144.72000000002552,
+     "trench": 1
+    },
+    {
+     "skill": "hop1",
+     "n": 36,
+     "crossed": 35,
+     "fell": 1,
+     "t": 198.81999999989944,
+     "trench": 1
+    },
+    {
+     "skill": "hop1",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 273.5199999998498,
+     "trench": 2
+    }
+   ],
+   "learns": [
+    {
+     "t": 180.52,
+     "name": "hop1"
+    }
+   ],
+   "trench2": "hopped",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hop1",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.12,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hop1",
+     "trench": 2,
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.12,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6171_s36",
+   "valid": true,
+   "lag": 0.376,
+   "det": 1.148,
+   "ok": true,
+   "why": "ends 0.50 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 197.42,
+   "calls": 4,
+   "think_s": 88.58,
+   "tokens": 77817,
+   "first_check": "hopc",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 108.22000000004033,
+     "trench": 1
+    },
+    {
+     "skill": "hopc",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 161.21999999998707,
+     "trench": 2
+    }
+   ],
+   "learns": [],
+   "trench2": "hopped",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopc",
+     "trench": 1,
+     "hop": false,
+     "sync": 0.004,
+     "flight": 0.072,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    },
+    {
+     "k": 1,
+     "skill": "hopc",
+     "trench": 2,
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.124,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6164_s37",
+   "valid": true,
+   "lag": 0.164,
+   "det": 1.203,
+   "ok": false,
+   "why": "ends 0.72 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 600.0,
+   "calls": 9,
+   "think_s": 219.82,
+   "tokens": 97459,
+   "first_check": "hopa",
+   "learned_before": false,
+   "checks": [
+    {
+     "skill": "hopa",
+     "n": 36,
+     "crossed": 34,
+     "fell": 2,
+     "t": 103.42000000003446,
+     "trench": 1
+    },
+    {
+     "skill": "hopd",
+     "n": 36,
+     "crossed": 31,
+     "fell": 5,
+     "t": 160.01999999998986,
+     "trench": 1
+    },
+    {
+     "skill": "bound",
+     "n": 12,
+     "crossed": 3,
+     "fell": 9,
+     "t": 282.21999999989134,
+     "trench": 1
+    },
+    {
+     "skill": "hopa",
+     "n": 36,
+     "crossed": 33,
+     "fell": 3,
+     "t": 329.9200000001191,
+     "trench": 1
+    },
+    {
+     "skill": "hopf",
+     "n": 36,
+     "crossed": 32,
+     "fell": 4,
+     "t": 463.520000000757,
+     "trench": 1
+    },
+    {
+     "skill": "hopg",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 544.8200000011452,
+     "trench": 1
+    }
+   ],
+   "learns": [
+    {
+     "t": 141.62,
+     "name": "hopd"
+    },
+    {
+     "t": 446.72,
+     "name": "hopf"
+    },
+    {
+     "t": 528.42,
+     "name": "hopg"
+    }
+   ],
+   "trench2": "walked round",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hopg",
+     "trench": 1,
+     "hop": true,
+     "sync": 0.004,
+     "flight": 0.152,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  },
+  {
+   "ep": "lo_orange_6171_s38",
+   "valid": true,
+   "lag": 0.47,
+   "det": 1.182,
+   "ok": true,
+   "why": "ends 0.54 m from the orange box's centre (needs <= 0.75)",
+   "live_s": 347.12,
+   "calls": 7,
+   "think_s": 210.27,
+   "tokens": 84398,
+   "first_check": "hop3",
+   "learned_before": true,
+   "checks": [
+    {
+     "skill": "hop3",
+     "n": 12,
+     "crossed": 12,
+     "fell": 0,
+     "t": 243.21999999979596,
+     "trench": 1
+    }
+   ],
+   "learns": [
+    {
+     "t": 127.32,
+     "name": "hop3"
+    }
+   ],
+   "trench2": "walked round",
+   "falls": 0,
+   "jumps": [
+    {
+     "k": 0,
+     "skill": "hop3",
+     "trench": 1,
+     "hop": false,
+     "sync": 0.004,
+     "flight": 0.068,
+     "deep_cm": 0.0,
+     "crossed": true,
+     "fell": false
+    }
+   ]
+  }
+ ]
+}

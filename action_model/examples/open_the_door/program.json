@@ -1,0 +1,5 @@
+{"segments": [
+ {"kind": "gait", "T": {"lo": 8.0, "hi": 14.0}, "gait": "trot", "v": 0.3, "f": 2.2, "duty": 0.65, "swing": 0.15,
+  "turn": {"toward": [1.6, -0.05]}, "stop_within": 0.1,
+  "lower": {"front": [{"lo": -0.2, "hi": 0.2}, 0.0, 0.0], "hind": [{"lo": -0.2, "hi": 0.2}, 0.0, 0.0]}}
+]}

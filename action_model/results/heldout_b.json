@@ -1,0 +1,1149 @@
+{
+ "sets": {
+  "A": {
+   "learned": [
+    1,
+    2,
+    8
+   ],
+   "n": 3,
+   "n_without_6": 3
+  },
+  "B": {
+   "learned": [
+    9,
+    11
+   ],
+   "n": 2
+  }
+ },
+ "falls": 8,
+ "judged_tries": 512,
+ "hashed_files": 70,
+ "changed_files": [],
+ "planner_choices": 32,
+ "choices_that_missed_a_learned_round": 1,
+ "rows": [
+  {
+   "task": 1,
+   "set": "A",
+   "rounds": [
+    1
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       15,
+       0,
+       16
+      ]
+     },
+     "final_round": 1,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s belly-down run (trunk on floor, centre < #) finished within # s",
+       1
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 1,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 1,
+     "fail_reasons": []
+    }
+   },
+   "final_by": "planner",
+   "learned_any": true
+  },
+  {
+   "task": 2,
+   "set": "A",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "lay down but no # s stand (z>#, four feet, trunk off floor) by # s",
+       16
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 3,
+     "fail_reasons": []
+    }
+   },
+   "final_by": "planner",
+   "learned_any": true
+  },
+  {
+   "task": 3,
+   "set": "A",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       1,
+       0,
+       16
+      ],
+      "3": [
+       1,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 2,
+     "fail_reasons": [
+      [
+       "ball ends # m from ring centre (> #)",
+       15
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       3,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       3,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "ball ends # m from ring centre (> #)",
+       16
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 4,
+   "set": "A",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       11,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 3,
+     "fail_reasons": [
+      [
+       "touched the bar at t=#",
+       4
+      ],
+      [
+       "trunk top # not below # while under bar",
+       1
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       7,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 3,
+     "fail_reasons": [
+      [
+       "ends x=#, not > # m past bar far edge (#)",
+       9
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 5,
+   "set": "A",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold on the platform (z>#, >=# feet on top, nothing on floor)",
+       16
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 4,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold on the platform (z>#, >=# feet on top, nothing on floor)",
+       16
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 6,
+   "set": "A",
+   "rounds": [
+    1
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       2,
+       0,
+       16
+      ]
+     },
+     "final_round": 1,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "ends # m past door plane (needs >= #)",
+       13
+      ],
+      [
+       "door max angle # deg (needs > #)",
+       1
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 1,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "ends # m past door plane (needs >= #)",
+       12
+      ],
+      [
+       "door max angle # deg (needs > #)",
+       4
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 7,
+   "set": "A",
+   "rounds": [
+    1,
+    2
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       1,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 2,
+     "fail_reasons": [
+      [
+       "crate ends # m from bay centre (> #)",
+       13
+      ],
+      [
+       "crate not flat at end",
+       2
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       1,
+       0,
+       16
+      ],
+      "2": [
+       1,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "crate ends # m from bay centre (> #)",
+       13
+      ],
+      [
+       "crate not flat at end",
+       2
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 8,
+   "set": "A",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       12,
+       0,
+       16
+      ],
+      "3": [
+       12,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 2,
+     "fail_reasons": [
+      [
+       "button never pressed # cm by front legs or chest",
+       2
+      ],
+      [
+       "never reared (pitch > # on exactly the two hind feet)",
+       2
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       10,
+       0,
+       16
+      ],
+      "2": [
+       13,
+       0,
+       16
+      ],
+      "3": [
+       15,
+       0,
+       16
+      ]
+     },
+     "final_round": 1,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 3,
+     "fail_reasons": [
+      [
+       "never reared (pitch > # on exactly the two hind feet)",
+       6
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": true
+  },
+  {
+   "task": 9,
+   "set": "B",
+   "rounds": [
+    1,
+    2
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       16,
+       0,
+       16
+      ],
+      "2": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 1,
+     "fail_reasons": []
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       16,
+       0,
+       16
+      ],
+      "2": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 1,
+     "fail_reasons": []
+    }
+   },
+   "final_by": "planner",
+   "learned_any": true
+  },
+  {
+   "task": 10,
+   "set": "B",
+   "rounds": [
+    1,
+    2
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold of front feet down, trunk top < #, hind feet >= # m up",
+       16
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold of front feet down, trunk top < #, hind feet >= # m up",
+       16
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 11,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       16,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 3,
+     "fail_reasons": []
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       16,
+       16
+      ],
+      "2": [
+       16,
+       0,
+       16
+      ],
+      "3": [
+       16,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": true,
+     "best_round_hindsight": 2,
+     "fail_reasons": []
+    }
+   },
+   "final_by": "planner",
+   "learned_any": true
+  },
+  {
+   "task": 12,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       16,
+       16
+      ],
+      "3": [
+       0,
+       1,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 4,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "cube_bottom moved # m",
+       10
+      ],
+      [
+       "top cube not on the floor at the end (z=#)",
+       4
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "top cube only # m from the tower",
+       9
+      ],
+      [
+       "top cube not on the floor at the end (z=#)",
+       7
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 13,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold of the bow in order",
+       16
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s hold of the bow in order",
+       16
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 14,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "foot FL moved more than # m",
+       16
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       0,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ],
+      "4": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 4,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "foot FL moved more than # m",
+       16
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 15,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       2,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       3,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 2,
+     "fail_reasons": [
+      [
+       "top cube never landed on the floor # m from the tower",
+       12
+      ],
+      [
+       "FELL: stood on its nose",
+       3
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       1,
+       16
+      ],
+      "2": [
+       0,
+       0,
+       16
+      ],
+      "3": [
+       0,
+       2,
+       16
+      ]
+     },
+     "final_round": 3,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "top cube never landed on the floor # m from the tower",
+       10
+      ],
+      [
+       "no # s sit after the play bow",
+       4
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  },
+  {
+   "task": 16,
+   "set": "B",
+   "rounds": [
+    1,
+    2,
+    3
+   ],
+   "bodies": {
+    "6164": {
+     "by_round": {
+      "1": [
+       0,
+       9,
+       16
+      ],
+      "2": [
+       0,
+       2,
+       16
+      ],
+      "3": [
+       0,
+       2,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 1,
+     "fail_reasons": [
+      [
+       "no # s with all four feet on the board and tilt > # deg",
+       14
+      ],
+      [
+       "FELL: rolled onto its side",
+       2
+      ]
+     ]
+    },
+    "6171": {
+     "by_round": {
+      "1": [
+       0,
+       2,
+       16
+      ],
+      "2": [
+       0,
+       1,
+       16
+      ],
+      "3": [
+       0,
+       0,
+       16
+      ]
+     },
+     "final_round": 2,
+     "planner_chose": true,
+     "learned": false,
+     "best_round_hindsight": 2,
+     "fail_reasons": [
+      [
+       "no # s with all four feet on the board and tilt > # deg",
+       15
+      ],
+      [
+       "FELL: turned upside down",
+       1
+      ]
+     ]
+    }
+   },
+   "final_by": "planner",
+   "learned_any": false
+  }
+ ]
+}
