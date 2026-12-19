@@ -54,21 +54,7 @@ Every skill since then is a search over 13 numbers, with the network locked.
 **The fast loops never wait for the language model.** It is woken only when something needs a decision. It reads a page
 of words and numbers, never the simulator's true state.
 
-```mermaid
-flowchart LR
-    llm["<b>language model</b><br/>sub-goals in words"]
-    exec["<b>executor</b>, 10 Hz<br/>paths, stopping, checks"]
-    imag["<b>imagination</b><br/>tries a jump 12 to 36 times<br/>before it is made"]
-    net["<b>body network</b>, 50 Hz<br/>13 numbers to 12 joints"]
-    robot["<b>robot</b><br/>real time"]
-    know["<b>what it knows</b><br/>own position, objects,<br/>trenches, steps, map"]
-    llm -->|"go to box 1 across trench 2"| exec
-    exec <-->|"safe, or refused"| imag
-    exec --> net --> robot
-    robot -->|"IMU, joints, feet,<br/>lidar 10 Hz, camera 5 Hz"| know
-    know --> exec
-    know -.->|"a page, only when needed"| llm
-```
+![The live loop: the language model gives sub-goals, the executor and the body network run without waiting for it, and a jump is tried in imagination first](assets/live_loop.svg)
 
 **A new action is written, imagined and refereed.** For a new sentence, Haiku writes a program with free numbers and a
 check that scores a try. Search in imagination tunes the numbers. A referee written beforehand, by an agent that never
@@ -128,18 +114,7 @@ Unitree Go2, G1, H1 and A1, Boston Dynamics Spot, ANYmal C, Franka Panda, UR5e, 
 Virturoid runs on your agent and your keys. It spends no language-model tokens of its own, and the `llm_spend` tool shows
 you the count.
 
-```mermaid
-flowchart LR
-    agent["<b>your agent</b><br/>Claude Code, Codex,<br/>any MCP client"]
-    robot["<b>the robot</b><br/>body, parts, controller"]
-    phys["<b>physics</b><br/>MuJoCo"]
-    out["<b>export_held</b><br/>ROS 2 package, Isaac hand-off,<br/>CAD, parts list"]
-    agent -->|"ingest_project, submit_design"| robot
-    agent -->|"edit_robot, train_held, run_task"| robot
-    robot --> phys
-    phys -->|"verify_robot: a verdict,<br/>and the numbers behind it"| agent
-    robot --> out
-```
+![Your agent brings, edits and trains a robot through tools, physics answers with a verdict, and the result is exported](assets/agent_loop.svg)
 
 ```bash
 claude mcp add virturoid -- python -m virturoid.mcp_server
@@ -195,14 +170,7 @@ python -m pytest -q                           # everything, more than an hour
 
 ## Roadmap
 
-```mermaid
-flowchart LR
-    a["<b>works</b><br/>simulator: ingest, build,<br/>verify, export"] --> b["<b>works</b><br/>one network, motions that add,<br/>live tasks from words"]
-    b --> c["<b>now</b><br/>a network that knows the body:<br/>slopes, stairs, objects, getting up"]
-    c --> d["<b>next</b><br/>a fourth set of held-out sentences,<br/>then arms and hands"]
-    d --> e["<b>then</b><br/>the action model drives any robot<br/>the simulator builds"]
-    e --> f["<b>and then</b><br/>a physical robot"]
-```
+![Roadmap: the simulator and one network work, a body network now, then new sentences, any robot, and hardware](assets/roadmap.svg)
 
 - **A general body network.** It takes velocity in any direction, height, tilt and the place of one foot, and is taught on
   slopes, stairs, gaps, loose objects and falls. It replaces the locked network only if it wins at least 7 of 11 body

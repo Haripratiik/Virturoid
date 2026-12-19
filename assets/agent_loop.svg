@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1000 388" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your own AI agent brings or designs a robot through tools, edits and trains it, gets a measured verdict back from physics, and exports the result" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="388" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">Your agent does the thinking, physics does the judging</text>
+  <rect x="24" y="128" width="176" height="92" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="112" y="161" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Your agent</text>
+  <text x="112" y="180" text-anchor="middle" font-size="13" fill="#a7b0ba">Claude Code, Codex,</text>
+  <text x="112" y="197" text-anchor="middle" font-size="13" fill="#a7b0ba">any MCP client</text>
+  <rect x="436" y="128" width="176" height="92" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="524" y="161" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">The robot</text>
+  <text x="524" y="180" text-anchor="middle" font-size="13" fill="#a7b0ba">body, parts,</text>
+  <text x="524" y="197" text-anchor="middle" font-size="13" fill="#a7b0ba">controller</text>
+  <rect x="824" y="128" width="152" height="92" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="900" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Physics</text>
+  <text x="900" y="189" text-anchor="middle" font-size="13" fill="#a7b0ba">MuJoCo</text>
+  <rect x="372" y="288" width="304" height="78" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="524" y="323" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Export</text>
+  <text x="524" y="342" text-anchor="middle" font-size="13" fill="#a7b0ba">ROS 2, Isaac, CAD, the parts list</text>
+  <path d="M202 158 H432" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="317" y="148" text-anchor="middle" font-size="13" fill="#a7b0ba">ingest_project, submit_design</text>
+  <path d="M202 192 H432" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="317" y="212" text-anchor="middle" font-size="13" fill="#a7b0ba">edit_robot, train_held, run_task</text>
+  <path d="M614 174 H820" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="717" y="164" text-anchor="middle" font-size="13" fill="#a7b0ba">steps it, measures it</text>
+  <path d="M900 128 V88 H112 V124" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="506" y="80" text-anchor="middle" font-size="13" fill="#a7b0ba">verify_robot: a verdict, and the numbers behind it</text>
+  <path d="M524 222 V284" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="536" y="258" text-anchor="start" font-size="13" fill="#a7b0ba">export_held</text>
+</svg>
