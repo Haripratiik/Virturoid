@@ -899,7 +899,10 @@ def _honest_gait(gene, *, steps: int = 1200, render: bool = False, tag: str = "g
         _hint = _mined_hint_params(gene)
         if _hint:
             gait_params, gait_source = _hint, "flywheel_hint"    # a data-driven hint region, not a copied policy
-    r = crawl_gait_rollout(gene, steps=steps, record_qpos=True, frame_every=frame_every, **gait_params)
+    # THE SHIPPED CONTROLLER, as the fit that produced ``gait_params`` measured it (gait_search.evaluate_gait):
+    # a verdict on any other law would describe a program the customer does not get.
+    r = crawl_gait_rollout(gene, steps=steps, record_qpos=True, frame_every=frame_every, as_shipped=True,
+                           **gait_params)
     # EXACTLY THE KWARGS THAT PRODUCED ``r``, tracked separately from the SELECTION variable above because the
     # deploy-select below can swap the rollout without swapping the parameters. It is what the flywheel banks:
     # a row whose ``gait_params`` did not produce its own ``forward_m`` is evidence about nothing.
@@ -928,7 +931,7 @@ def _honest_gait(gene, *, steps: int = 1200, render: bool = False, tag: str = "g
         # turns 1598 vacuous zeros into a real measurement of what the per-body tune is worth.
         r_recalled, src_recalled = r, gait_source                # the arm the selection above chose, pre-swap
         r_def = crawl_gait_rollout(gene, steps=steps, record_qpos=True, frame_every=frame_every,
-                                   **_DEFAULT_GAIT)
+                                   as_shipped=True, **_DEFAULT_GAIT)
         cred_r = classify(r).startswith("CREDIBLE")
         cred_def = classify(r_def).startswith("CREDIBLE")
         # SIGNED, not `abs`. When both arms are non-credible this comparison IS reached, and with `abs` it
@@ -959,7 +962,8 @@ def _honest_gait(gene, *, steps: int = 1200, render: bool = False, tag: str = "g
         if landed is not None:
             _alt = _mined_hint_params(gene)
             if _alt and _alt != landed["params"]:
-                r_alt = crawl_gait_rollout(gene, steps=steps, record_qpos=True, frame_every=frame_every, **_alt)
+                r_alt = crawl_gait_rollout(gene, steps=steps, record_qpos=True, frame_every=frame_every,
+                                           as_shipped=True, **_alt)
                 cred_now = classify(r).startswith("CREDIBLE")
                 cred_alt = classify(r_alt).startswith("CREDIBLE")
                 # SIGNED, like the default arm above, and for the same reason: with ``abs`` a hint that walked

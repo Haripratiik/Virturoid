@@ -56,7 +56,7 @@ def test_a_limbless_serial_spine_names_the_controller_that_will_actually_drive_i
     m = GF.crawl_deployment_match(_compose("a snake robot"))
     assert m["applicable"] is False and m["match"] is False
     assert m["deployed_controller"] == "morph_policy.serpentine_rollout"
-    assert m["searched_controller"] == "morph_policy.crawl_gait_rollout"
+    assert m["searched_controller"] == "morph_policy.crawl_gait_rollout(as_shipped=True)"
     assert "SERIAL SPINE" in m["why"]
 
 
@@ -64,7 +64,7 @@ def test_a_limbless_serial_spine_names_the_controller_that_will_actually_drive_i
 def test_a_quadruped_is_searchable_because_the_two_controllers_agree():
     m = GF.crawl_deployment_match(_compose("a quadruped robot dog"))
     assert m["applicable"] is True and m["match"] is True
-    assert m["deployed_controller"] == m["searched_controller"] == "morph_policy.crawl_gait_rollout"
+    assert m["deployed_controller"] == m["searched_controller"] == "morph_policy.crawl_gait_rollout(as_shipped=True)"
     assert m["n_legs"] == 4
 
 

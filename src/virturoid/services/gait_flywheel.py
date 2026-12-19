@@ -115,7 +115,10 @@ def _deploy_sim_config(gene) -> dict:
     # ``lift``: the swing raises each foot the way THAT leg's lift joint raises it (``morph_policy.lift_sign_for_leg``).
     # A row without the key was banked while the swing added +knee on every body, which on anatomy-compiled and
     # imported legs pressed the foot into the floor; its verdict holds for the composed walkers only.
-    cfg = {"controller": "crawl_gait", "engine": "mujoco", "lift": "measured"}
+    # ``law``: the verdict was measured on the controller a package ships (``gait_search.evaluate_gait``,
+    # 2026-12-12). A row without the key was banked under the default law, whose targets could pass the joint
+    # range; 5 of the 24 corpus walks it found do not walk as shipped, so treat its verdict as a warm start only.
+    cfg = {"controller": "crawl_gait", "engine": "mujoco", "lift": "measured", "law": "as_shipped"}
     try:
         import mujoco
 
@@ -993,8 +996,9 @@ def margin_sentence(rob: dict, *, head: bool = True) -> str:
 
 
 #: The rollout function every rung of this module searches — ``gait_search.evaluate_gait`` calls it
-#: unconditionally, and the five parameters in ``_FIT_PARAMS`` are ITS parameters.
-_SEARCHED_CONTROLLER = "morph_policy.crawl_gait_rollout"
+#: unconditionally, and the five parameters in ``_FIT_PARAMS`` are ITS parameters. Since 2026-12-12 it runs the
+#: controller a package ships (clamped, sampled at the export rate), so the name says so.
+_SEARCHED_CONTROLLER = "morph_policy.crawl_gait_rollout(as_shipped=True)"
 
 #: Below this fraction of the requested horizon, a search has not MEASURED the body it is reporting on. Not a
 #: physics constant — a DISCLOSURE threshold. 2% of the 6000-step horizon is 120 steps (0.24 s of simulated

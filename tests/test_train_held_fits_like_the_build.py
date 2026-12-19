@@ -265,10 +265,13 @@ def test_an_ingested_go2_gets_the_walk_its_physics_supports(fresh_bank):
     the candidate it adopts (its fit took 61 s through MCP, and three times that beside other runs), and a test
     that depends on the machine's speed is a test of the machine. The search is seeded, so what it adopts is not.
     MEASURED through MCP: 49 candidates, CREDIBLE WALK +1.542 m, landed as ``tuned_for_this_body::train_held``.
-    Since the crawl's swing lifts the Go2's feet instead of pressing them (2026-10-11) its shipped default walks
-    it 5.66 m, so the fit searches nothing; the door then lands that measured point as the robot's own, because
-    verify will not certify our generic default on an imported body. Without that landing this ended no_output
-    with verify still saying NO LOCOMOTION VERDICT. The distance bound is loose on purpose: it rules out a
+    Once the crawl's swing lifted the Go2's feet instead of pressing them (2026-10-11), its default operating
+    point went 5.66 m and the fit searched nothing; today's verdict calls that distance SKATES (one foot slides
+    67% as far as the body travels). Since 2026-12-12 the fit runs the controller that ships, under which the
+    default crouches the Go2 (4.38 m), so the fit searches. MEASURED through MCP: 29 rollouts in 66 s, CREDIBLE
+    WALK +15.915 m, landed as ``tuned_for_this_body::train_held``. The door lands the fitted point as the robot's
+    own because verify will not certify our generic default on an imported body. Without that landing this ended
+    no_output with verify still saying NO LOCOMOTION VERDICT. The distance bound is loose on purpose: it rules out a
     degenerate pass at the 0.3 m a credible walk needs, not a particular operating point.
     """
     from virturoid.services.agent_tools import call_tool

@@ -68,6 +68,9 @@ def _verdict_fix_hint(verdict: str, res: dict) -> str:
     if "LURCH" in v or float(res.get("roll_max_deg", 0) or 0) > 25 or float(res.get("pitch_max_deg", 0) or 0) > 25:
         return "unstable (rears/rocks): widen the stance (aim 'down_out'), lower the CoM (shorter/heavier torso), " \
                "and use 4 leg segments so a foot can plant"
+    if "SKATES" in v:
+        return "feet slide while they carry weight: give each leg the length and a knee to lift its foot clear and " \
+               "plant it, and keep the stride short enough that each push stays within the foot's friction"
     if "SLIDE" in v or float(res.get("support_frac", 1) or 1) < 0.3:
         return "feet don't plant (slide): give legs joint='revolute', segments>=4, and enough length to lift and " \
                "step (length/diameter >= ~2.5)"

@@ -103,7 +103,7 @@ def evaluate_robot(gene: RobotGene, *, prompt: str = "", controller_params: dict
         if forward < 0.5 or not upright:
             try:
                 from virturoid.services.morph_policy import crawl_gait_rollout
-                cr = crawl_gait_rollout(gene, steps=1200)
+                cr = crawl_gait_rollout(gene, steps=1200, as_shipped=True)   # the controller that ships
                 cr_up = bool(cr.get("survived")) and float(cr.get("height_ratio", 0.0)) > 0.5
                 # an UPRIGHT crawl beats a rolled trot regardless of raw distance; else it must travel further
                 if cr_up and float(cr.get("forward", 0.0)) > (forward if upright else -1e9):

@@ -112,7 +112,7 @@ def _run_locomote(gene, params):
     try:
         from virturoid.services.gait_quality import classify
         from virturoid.services.morph_policy import crawl_gait_rollout
-        cg = crawl_gait_rollout(gene, steps=int(params.get("horizon", 900)), record_qpos=True)
+        cg = crawl_gait_rollout(gene, steps=int(params.get("horizon", 900)), record_qpos=True, as_shipped=True)
         if classify(cg).startswith("CREDIBLE") and float(cg.get("forward", 0.0)) > forward:
             forward, upright = float(cg["forward"]), True
             r = {**r, "forward_m": round(forward, 3), "controller": "crawl_gait", "gait_verdict": classify(cg)}

@@ -401,12 +401,18 @@ def test_the_twin_is_judged_like_its_source_at_the_gaits_its_source_now_finds(go
     """The verdict agrees at every gait the search finds for the source. The DISTANCE does not, yet: at these
     faster gaits the twin went +15.64 / +9.06 / +14.16 m against the source's +11.64 / +5.93 / +19.08 m (with the
     source's impratio; its integrator and start height were measured and change nothing). That gap is open and is
-    stated here rather than hidden behind a tolerance wide enough to swallow it."""
+    stated here rather than hidden behind a tolerance wide enough to swallow it.
+
+    These points, and every distance above, were found and measured under the default crawl law, so the law is
+    pinned here (``as_shipped=False``). The question is the twin's fidelity to its source under ONE controller.
+    Since 2026-12-12 the product judges with the controller that ships instead. Under it, seeds 0 and 2 still
+    agree, but at seed 1's point the source itself skates (foot 3 slides 56% as far as the body travels), so that
+    point is not a walk for either body."""
     from virturoid.services.gait_search import evaluate_gait
 
     _, twin, native = go2
     p = _SOURCE_SEARCH_POINTS[seed]
-    src = evaluate_gait(native, p, steps=6000)
-    got = evaluate_gait(twin, p, steps=6000)
+    src = evaluate_gait(native, p, steps=6000, as_shipped=False)
+    got = evaluate_gait(twin, p, steps=6000, as_shipped=False)
     assert src["verdict"] == "CREDIBLE WALK", f"precondition: the source walks at this point ({src['verdict']})"
     assert got["verdict"] == src["verdict"], f"the twin was judged {got['verdict']!r} where its source walks"

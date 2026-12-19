@@ -15,15 +15,18 @@ _MUJOCO = importlib.util.find_spec("mujoco") is not None
 @unittest.skipUnless(_MUJOCO, "needs MuJoCo")
 class TrotCpgPriorTests(unittest.TestCase):
     def _quad(self):
-        # THE WALKABLE body, explicitly (#285). ``compose_robot`` used to run the walkability gate inside itself,
-        # so a bare compose silently returned the fanned wide-stance template and these assertions were measured
-        # on THAT. Composing now returns the authored body and the gate runs for a caller that asks for it. The
-        # difference is not cosmetic here: measured on this checkout at seed 0 / 900 steps, the fanned template
-        # sags to height_ratio 0.914 under the scalar recipe and 1.000 under the CPG -- which is the collapse
-        # this test is named after -- while the authored parametric quad holds 1.000 under BOTH, so the
-        # comparison would be a vacuous tie. Ask for the body the claim was measured on.
-        from virturoid.services.morphology_composer import compose_robot
-        return compose_robot("a quadruped robot that walks", llm=None, ensure_walkable=True)
+        # THE FANNED WIDE-STANCE TEMPLATE, built directly (#285). These assertions were measured on it, first
+        # through a bare compose and then through ``compose_robot(..., ensure_walkable=True)``, which substituted
+        # it because the authored quad did not walk. Since 2026-12-12 that gate judges a body with the controller
+        # that ships (``as_shipped``), and under it the authored quad walks: 1.753 m, upright for all 1200 steps,
+        # where the old law tipped it over (0.533 m, height ratio 0.496). So the gate keeps the authored body, as
+        # it should, and asking it no longer returns the template. The authored quad holds height 1.000 under
+        # both recipes, a vacuous tie. Measured on this checkout at seed 0 / 900 steps: the template sags to
+        # height ratio 0.942 under the scalar recipe and holds 0.970 under the CPG. This is the canonical
+        # neutral-prompt rebuild from ``ensure_walkable_quad`` (all body proportions 1.0).
+        from virturoid.services.anatomy_compiler import _generic_legged_graph, build_from_anatomy
+        return build_from_anatomy(_generic_legged_graph(n_pairs=2, fan=True, girth=0.18, leg=0.42, body=0.58,
+                                                        leg_girth_mult=1.0))
 
     def test_cpg_keeps_the_quad_upright_where_the_scalar_recipe_collapses(self):
         # Same untrained policy (seed 0), same body: the CPG prior must hold the quad UPRIGHT and SURVIVING,
