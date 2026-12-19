@@ -1917,8 +1917,7 @@ def _open_db_and_learn(gene, *, db, bank: bool, recall: bool = True, deadline: f
     try:
         from virturoid.services.agent_tools import safe_build_path
         from virturoid.services.memory_db import MemoryDB
-        mem = safe_build_path(None, "memory")
-        mem.mkdir(parents=True, exist_ok=True)
+        mem = safe_build_path(None, "memory")              # MemoryDB makes the folder, wherever it really writes
         with MemoryDB(mem / "virturoid_memory.db") as _db:
             return learn_gait_flywheel(gene, _db, workers=1, bank=bank, stop_on_credible=True, recall=recall,
                                        deadline=deadline, **kw)

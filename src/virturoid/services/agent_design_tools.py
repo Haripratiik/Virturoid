@@ -410,8 +410,7 @@ def _bank_to_flywheel(gene, *, prompt: str, task: str, success_rate: float | Non
         from virturoid.services.agent_tools import safe_build_path
         from virturoid.services.memory_db import MemoryDB
         from virturoid.services.task_matched_eval import robot_kind
-        mem_dir = safe_build_path(None, "memory")
-        mem_dir.mkdir(parents=True, exist_ok=True)
+        mem_dir = safe_build_path(None, "memory")          # MemoryDB makes the folder, wherever it really writes
         unevaluated = success_rate is None
         with MemoryDB(mem_dir / "virturoid_memory.db") as db:
             db.record_run(prompt=prompt or f"[{source}] {gene.robot_class}", robot_class=gene.robot_class,
@@ -1177,8 +1176,7 @@ def run_train_gene_job(args: dict, progress=None) -> dict:
                    + (f"{budget:.0f} s of search" if budget else "no time limit")
                    + (f", at most {cap} gait evaluations" if cap else ", the full evaluation budget")
                    + ". The held robot is untouched until the result is judged."))
-    mem = safe_build_path(None, "memory")
-    mem.mkdir(parents=True, exist_ok=True)
+    mem = safe_build_path(None, "memory")                  # MemoryDB makes the folder, wherever it really writes
     t_fit = time.monotonic()
     # ``build_progress`` CARRIES BOTH BUDGETS INTO THE FIT, the way ``create_robot`` hands them down: the clock
     # starts at the first real search (a body whose default already walks never starts it) and the evaluation

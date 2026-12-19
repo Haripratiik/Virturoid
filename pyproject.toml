@@ -14,7 +14,8 @@ dependencies = ["numpy>=1.24"]
 [project.optional-dependencies]
 # Test runner kept separate from the optional robotics engines so the pure schema,
 # planning, and memory gates remain fast and cross-platform.
-test = ["pytest>=8"]
+# The web app's tests talk to it through Starlette's test client, which brings no HTTP client of its own.
+test = ["pytest>=8", "httpx2>=2.0; python_version >= '3.11'", "httpx>=0.27,<0.29; python_version < '3.11'"]
 # Physics simulation + evaluation + real CAD export (the standard build path: MuJoCo is the engine, build123d
 # gives real B-rep STEP/STL so a build emits real CAD, not placeholders).
 # MuJoCo is capped at the release everything here was measured on. Later ones drop fields this code reads: 3.17 has
