@@ -189,26 +189,6 @@ def _pose_manipulator_for_render(m, d, gene) -> None:
         ai += 1
 
 
-def _select_mujoco_gl() -> str:
-    """Choose a MuJoCo GL backend that can actually render HERE, and record the choice in MUJOCO_GL.
-
-    This used to hardcode ``setdefault("glfw")``. glfw needs a display, so on a HEADLESS Linux box -- exactly
-    where a robotics engineer evaluates this, and where the GPU trainer runs -- every render silently failed and
-    the gallery/verdict images just went missing. An explicit MUJOCO_GL always wins (that contract is unchanged);
-    otherwise prefer glfw when a display exists, else EGL (GPU, headless), else OSMesa (software).
-    """
-    import os
-    import sys
-    if os.environ.get("MUJOCO_GL"):
-        return os.environ["MUJOCO_GL"]                       # caller/CI knows best -- never override
-    if sys.platform.startswith(("win", "darwin")) or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
-        backend = "glfw"
-    else:
-        backend = "egl" if os.path.exists("/dev/dri") or os.environ.get("NVIDIA_VISIBLE_DEVICES") else "osmesa"
-    os.environ["MUJOCO_GL"] = backend
-    return backend
-
-
 def _render_gene(gene, tag: str, *, azimuth: float = 50.0, elevation: float = -16.0,
                  collision: bool = False) -> str | None:
     """The path to a rendered PNG, or ``None``. Kept for callers that treat a render as value-add; anything that
@@ -226,12 +206,16 @@ def _render_gene_detail(gene, tag: str, *, azimuth: float = 50.0, elevation: flo
     handed back -- a render tool must never report a path that does not open.
     """
     import os
-    backend = _select_mujoco_gl()
+
+    from virturoid.services.gl_backend import select_gl_backend, why_no_pictures
+    backend = select_gl_backend()
     try:
         import mujoco
         import PIL.Image
 
         from virturoid.services.gene_compiler import compile_gene_to_mjcf, gene_to_meshed_mjcf, standing_spawn_z
+        if why := why_no_pictures():
+            return None, why
         out_dir = _render_dir()
         out_dir.mkdir(parents=True, exist_ok=True)
         # SHOW THE BODY THAT IS ACTUALLY SIMULATED when asked. ``collision=True`` builds the exact model the
@@ -1409,13 +1393,15 @@ def _honest_grasp(gene) -> dict | None:
 
 
 def _render_gait_gif(gene, qpos_frames, tag: str) -> str | None:
-    import os
-    _select_mujoco_gl()                                      # headless-safe backend (see _select_mujoco_gl)
+    from virturoid.services.gl_backend import select_gl_backend, why_no_pictures
+    select_gl_backend()
     try:
         import mujoco
         import PIL.Image
 
         from virturoid.services.gene_compiler import compile_gene_to_mjcf, standing_spawn_z
+        if why_no_pictures():
+            return None
         gif_dir = _render_dir()                                  # ABSOLUTE, for the same reason _render_gene is
         gif_dir.mkdir(parents=True, exist_ok=True)
         m = mujoco.MjModel.from_xml_string(compile_gene_to_mjcf(gene, include_floor=True, spawn_z=standing_spawn_z(gene)))

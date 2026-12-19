@@ -120,6 +120,9 @@ FAST: tuple[Gate, ...] = (
     Gate("tests/test_design_bench.py",
          "2026-08-05 (#246): the hybrid family regressed 1.0 -> 0.0 and NOTHING noticed, because the bench "
          "reported an aggregate. Per-family verdicts are the gate."),
+    Gate("tests/test_gl_backend.py",
+         "2026-12-18: on Linux with no display the second picture aborted Python, so an agent's session died on "
+         "its second edit. The headless backend was chosen after MuJoCo had already read MUJOCO_GL."),
     Gate("tests/test_moat_panel.py",
          "The Memory tab's read model. It renders a currently-unflattering bank (1 of 101 rows gated, dominant "
          "recall kind negative); a surface that can only render wins would be worse than no surface."),
@@ -164,8 +167,9 @@ FLOORS = {"fast": 165, "corpus": 90, "all": 255}
 #: hidden, the 83 skips split across "is not in the local Menagerie cache", "is not cached locally
 #: (robot_descriptions fetches on demand)" and "model X not present at <path>". Matching only the first
 #: caught 43 of them; the floor check caught the rest, but a gate should not depend on its backstop.
+#: "usd-core" was added 2026-12-18: thirteen Isaac tests had been skipping on the runner under a green check.
 _ENV_SKIP_MARKERS = ("menagerie", "not cached", "not present at", "not installed", "needs mujoco",
-                     "no module named", "requires mujoco")
+                     "no module named", "requires mujoco", "usd-core")
 
 
 def tier(name: str) -> tuple[Gate, ...]:
