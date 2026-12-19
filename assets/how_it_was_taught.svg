@@ -1,0 +1,48 @@
+<svg viewBox="0 0 1000 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the body was taught: 128 original bodies, four teachers trained with PPO on the GPU for walking, running, jumping and turning at speed, one student that learns from all of them, and then the network is locked and every later skill is a search over its 13 numbers" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="316" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">Many teachers, one student, then locked</text>
+  <rect x="16" y="132" width="152" height="92" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="92" y="165" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">128 bodies</text>
+  <text x="92" y="184" text-anchor="middle" font-size="13" fill="#a7b0ba">all original, from</text>
+  <text x="92" y="201" text-anchor="middle" font-size="13" fill="#a7b0ba">the simulator</text>
+  <rect x="202" y="62" width="380" height="232" rx="12" fill="#0f1620" stroke="#30363d" stroke-width="1.4"/>
+  <text x="216" y="86" font-size="14" font-weight="700" fill="#a7b0ba">Teachers: PPO on the GPU, thousands at once</text>
+  <rect x="216" y="102" width="170" height="80" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="301" y="129" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Walk</text>
+  <text x="301" y="148" text-anchor="middle" font-size="13" fill="#a7b0ba">walk, trot, pace,</text>
+  <text x="301" y="165" text-anchor="middle" font-size="13" fill="#a7b0ba">back up, turn</text>
+  <rect x="398" y="102" width="170" height="80" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="483" y="129" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Run</text>
+  <text x="483" y="148" text-anchor="middle" font-size="13" fill="#a7b0ba">fast, with time</text>
+  <text x="483" y="165" text-anchor="middle" font-size="13" fill="#a7b0ba">in the air</text>
+  <rect x="216" y="198" width="170" height="80" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="301" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Jump</text>
+  <text x="301" y="244" text-anchor="middle" font-size="13" fill="#a7b0ba">bound, jump,</text>
+  <text x="301" y="261" text-anchor="middle" font-size="13" fill="#a7b0ba">lift one leg</text>
+  <rect x="398" y="198" width="170" height="80" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="483" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Turn at speed</text>
+  <text x="483" y="244" text-anchor="middle" font-size="13" fill="#a7b0ba">runs, bounds and</text>
+  <text x="483" y="261" text-anchor="middle" font-size="13" fill="#a7b0ba">jumps that turn</text>
+  <rect x="616" y="120" width="194" height="116" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="713" y="147" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">One student</text>
+  <text x="713" y="166" text-anchor="middle" font-size="13" fill="#a7b0ba">each teacher labels only</text>
+  <text x="713" y="183" text-anchor="middle" font-size="13" fill="#a7b0ba">the commands it knows,</text>
+  <text x="713" y="200" text-anchor="middle" font-size="13" fill="#a7b0ba">a mirror image may</text>
+  <text x="713" y="217" text-anchor="middle" font-size="13" fill="#a7b0ba">label a turn</text>
+  <rect x="844" y="120" width="140" height="116" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="914" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Locked</text>
+  <text x="914" y="175" text-anchor="middle" font-size="13" fill="#a7b0ba">every later skill</text>
+  <text x="914" y="192" text-anchor="middle" font-size="13" fill="#a7b0ba">is a search over</text>
+  <text x="914" y="209" text-anchor="middle" font-size="13" fill="#a7b0ba">its 13 numbers</text>
+  <path d="M170 178 H198" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <path d="M584 178 H612" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M812 178 H840" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+</svg>

@@ -1,0 +1,75 @@
+<svg viewBox="0 0 1000 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The live runtime: body sensors, lidar and camera feed a state estimate, an object detector, a floor model and a memory; an executor plans at 10 Hz, tries jumps in imagination and drives a body network at 50 Hz; the language model gets a page of words and numbers only when a decision is needed and answers with sub-goals" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="590" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">Everything here keeps running while the language model thinks</text>
+  <rect x="20" y="62" width="232" height="378" rx="12" fill="#0f1620" stroke="#30363d" stroke-width="1.4"/>
+  <text x="34" y="86" font-size="14" font-weight="700" fill="#a7b0ba">What the robot senses</text>
+  <rect x="288" y="62" width="276" height="378" rx="12" fill="#0f1620" stroke="#30363d" stroke-width="1.4"/>
+  <text x="302" y="86" font-size="14" font-weight="700" fill="#a7b0ba">What it knows</text>
+  <rect x="600" y="62" width="380" height="378" rx="12" fill="#0f1620" stroke="#30363d" stroke-width="1.4"/>
+  <text x="614" y="86" font-size="14" font-weight="700" fill="#a7b0ba">What it does</text>
+  <rect x="34" y="104" width="204" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="136" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Body</text>
+  <text x="136" y="151" text-anchor="middle" font-size="13" fill="#a7b0ba">IMU, joints, foot force and touch</text>
+  <rect x="34" y="214" width="204" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="136" y="242" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Lidar</text>
+  <text x="136" y="261" text-anchor="middle" font-size="13" fill="#a7b0ba">10 times a second</text>
+  <rect x="34" y="336" width="204" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="136" y="364" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Head camera</text>
+  <text x="136" y="383" text-anchor="middle" font-size="13" fill="#a7b0ba">colour and depth, 5 Hz</text>
+  <rect x="302" y="104" width="248" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="426" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">State estimate</text>
+  <text x="426" y="151" text-anchor="middle" font-size="13" fill="#a7b0ba">where am I, how fast</text>
+  <rect x="302" y="214" width="248" height="78" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="426" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Memory</text>
+  <text x="426" y="259" text-anchor="middle" font-size="13" fill="#a7b0ba">objects out of view, map,</text>
+  <text x="426" y="276" text-anchor="middle" font-size="13" fill="#a7b0ba">waypoints, searched floor</text>
+  <rect x="302" y="336" width="118" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="361" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">Objects</text>
+  <text x="361" y="383" text-anchor="middle" font-size="13" fill="#a7b0ba">a detector</text>
+  <rect x="432" y="336" width="118" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="491" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">Floor</text>
+  <text x="491" y="383" text-anchor="middle" font-size="13" fill="#a7b0ba">trenches, steps</text>
+  <rect x="614" y="214" width="176" height="78" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="702" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Executor, 10 Hz</text>
+  <text x="702" y="259" text-anchor="middle" font-size="13" fill="#a7b0ba">paths, stopping,</text>
+  <text x="702" y="276" text-anchor="middle" font-size="13" fill="#a7b0ba">checks</text>
+  <rect x="664" y="336" width="126" height="90" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="727" y="359" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">Imagination</text>
+  <text x="727" y="378" text-anchor="middle" font-size="13" fill="#a7b0ba">tries a jump 12</text>
+  <text x="727" y="395" text-anchor="middle" font-size="13" fill="#a7b0ba">to 36 times</text>
+  <text x="727" y="412" text-anchor="middle" font-size="13" fill="#a7b0ba">before it is made</text>
+  <rect x="822" y="214" width="146" height="78" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="895" y="249" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Body network</text>
+  <text x="895" y="268" text-anchor="middle" font-size="13" fill="#a7b0ba">50 times a second</text>
+  <rect x="822" y="336" width="146" height="64" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="895" y="364" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">12 joints</text>
+  <text x="895" y="383" text-anchor="middle" font-size="13" fill="#a7b0ba">real time</text>
+  <path d="M240 136 H298" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M240 246 H270 V156 H298" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M240 358 H298" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M240 384 H270 V420 H491 V404" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M361 334 V296" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M491 334 V296" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M426 170 V210" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M552 253 H610" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M552 136 H895 V210" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M792 253 H818" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M895 294 V332" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M700 294 V332" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M754 334 V298" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M630 294 V494" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <path d="M648 498 V298" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <rect x="294" y="500" width="686" height="70" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="637" y="531" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Language model</text>
+  <text x="637" y="550" text-anchor="middle" font-size="13" fill="#a7b0ba">woken only when the sub-goals are done, something blocks the way, or a search finds its object</text>
+  <text x="620" y="474" text-anchor="end" font-size="13" fill="#a7b0ba">a page of words and numbers</text>
+  <text x="658" y="474" text-anchor="start" font-size="13" fill="#a7b0ba">sub-goals in words</text>
+</svg>

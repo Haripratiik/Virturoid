@@ -90,6 +90,13 @@ os.environ.setdefault("VIRTUROID_IMPORT_CACHE", "1")
 # tests/test_build_budget.py, which sets it explicitly and asserts on the disclosure rather than on a duration.
 os.environ.setdefault("VIRTUROID_GAIT_FIT_BUDGET_S", "0")
 
+# ---------------------------------------------------------------- drawing on a machine without a display
+#
+# MuJoCo reads MUJOCO_GL once, when it is first imported, and several tests import it before the package does. On
+# the CI runner that loaded glfw, which cannot draw there, and every later test that asks for a picture got none.
+# The package makes this choice when it is imported, so import it here, ahead of every test module.
+import virturoid  # noqa: E402,F401
+
 
 def pytest_configure(config):
     config.addinivalue_line(

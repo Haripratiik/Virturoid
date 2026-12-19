@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1000 346" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The general body network: commands for velocity, turn, height, tilt and one foot's place, a world of slopes, stairs, gaps, loose objects and shoves, and left-right symmetry built in; it replaces the locked network only if it wins at least 7 of 11 body tests by a margin and still walks as well" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="346" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">The next network is taught the body itself</text>
+  <rect x="16" y="66" width="350" height="76" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="191" y="91" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">What it can be told</text>
+  <text x="191" y="110" text-anchor="middle" font-size="13" fill="#a7b0ba">velocity forward and sideways, turn rate,</text>
+  <text x="191" y="127" text-anchor="middle" font-size="13" fill="#a7b0ba">height, tilt, where one foot should go</text>
+  <rect x="16" y="158" width="350" height="76" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="191" y="183" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">What it lives through</text>
+  <text x="191" y="202" text-anchor="middle" font-size="13" fill="#a7b0ba">slopes, stairs, gaps, rough ground, loose boxes</text>
+  <text x="191" y="219" text-anchor="middle" font-size="13" fill="#a7b0ba">and balls, shoves, starts lying on the floor</text>
+  <rect x="16" y="250" width="350" height="76" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="191" y="275" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">What it cannot do</text>
+  <text x="191" y="294" text-anchor="middle" font-size="13" fill="#a7b0ba">limp: left and right are mirrored</text>
+  <text x="191" y="311" text-anchor="middle" font-size="13" fill="#a7b0ba">inside the network</text>
+  <rect x="436" y="150" width="206" height="92" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="539" y="192" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">General body network</text>
+  <text x="539" y="211" text-anchor="middle" font-size="13" fill="#a7b0ba">train/train_gb.py</text>
+  <rect x="712" y="136" width="272" height="120" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="848" y="174" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">The bar it has to clear</text>
+  <text x="848" y="193" text-anchor="middle" font-size="13" fill="#a7b0ba">wins at least 7 of 11 body tests</text>
+  <text x="848" y="210" text-anchor="middle" font-size="13" fill="#a7b0ba">by a margin, and still walks as well.</text>
+  <text x="848" y="227" text-anchor="middle" font-size="13" fill="#a7b0ba">Until then the locked one stays.</text>
+  <path d="M368 104 H402 V176 H432" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M368 196 H432" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M368 288 H402 V216 H432" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M644 196 H708" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+</svg>

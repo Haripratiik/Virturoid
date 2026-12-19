@@ -20,28 +20,7 @@ path, for example `.venv/bin/python`.
 
 ## The sixteen tools in the menu
 
-```mermaid
-flowchart LR
-    subgraph get["get a robot"]
-        a1["get_design_schema,<br/>submit_design"]
-        a2["ingest_project"]
-    end
-    subgraph look["look at it"]
-        b1["get_robot, render_view,<br/>critique_design"]
-    end
-    subgraph work["work on it"]
-        c1["edit_robot"]
-        c2["train_held, get_job"]
-        c3["create_scene, run_task"]
-    end
-    subgraph prove["prove it"]
-        d1["verify_robot"]
-        d2["calibrate_to_hardware"]
-    end
-    get --> look --> work --> prove
-    prove -->|"not good enough"| work
-    prove --> e["export_held"]
-```
+![The tools in order: get a robot, look at it, work on it, prove it, export it](../assets/agent_tools.svg)
 
 | Tool | What it does |
 |---|---|
