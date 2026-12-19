@@ -9,7 +9,8 @@ name: Python CI
 #                                       scripts/ci_gate.py to a defect this repo actually shipped.
 #   3. corpus      (~15 min, nightly)   the same idea against the real MuJoCo Menagerie (2.1 GB), which is why
 #                                       it is not on the PR path.
-#   4. full-suite  (~68 min local, nightly)  the AUTHORITY. Everything above is a fast approximation of it.
+#   4. full-suite  (nightly and on main, five runners at once)  the AUTHORITY. Everything above is a fast
+#                                       approximation of it.
 #
 # THE LIMITS OF TIERS 1-3, stated here because a green check is what people read, not a report:
 #
@@ -180,13 +181,17 @@ jobs:
           if-no-files-found: warn
 
   full-suite:
-    name: Full suite (nightly + on demand)
+    name: Full suite (part ${{ matrix.part }} of ${{ strategy.job-total }})
     # THE AUTHORITY. Everything above is a fast approximation of this job; when they disagree, this one is
-    # right. ~68 minutes on a developer machine, so the timeout carries real headroom for a slower runner --
-    # the previous 75 minutes left almost none, and a timed-out nightly protects nothing.
+    # right. The suite is two and a half hours on one runner, so five runners take a part each. Every test file is
+    # in exactly one part (scripts/suite_parts.py), so the suite has passed when all five have.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -217,10 +222,22 @@ jobs:
       # No --deselect. The one that used to live here (#185 pick-place) was still excluding a test that now
       # passes in 7.4 s, measured 2026-08-07 -- a temporary blind spot that outlived its cause by weeks. If a
       # test must be excluded again, put the exclusion here with a date and delete it the day it lands.
-      - name: Run the whole test suite
+      - name: Run this part of the test suite
         env:
           MUJOCO_GL: egl          # no display on the runner; Mesa draws the renders in software
-        run: python -m pytest -q -rs
+        run: >-
+          python -m pytest -q -rs --durations=25
+          --part ${{ matrix.part }}/${{ strategy.job-total }}
+          --junitxml=suite-part-${{ matrix.part }}.xml
+      # `python scripts/suite_parts.py suite-part-*.xml` turns the five reports into the table that keeps the
+      # parts even.
+      - name: Upload the times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-part-${{ matrix.part }}
+          path: suite-part-${{ matrix.part }}.xml
+          if-no-files-found: warn
       # The suite must not bank into the repo's own memory. tests/ asserts this from the inside; this step
       # asserts it from the outside, where a path the test does not know about would still be caught. Closed
       # 2026-08-07 after a single session took the live bank from 97 to 101 locomotion rows -- four of them

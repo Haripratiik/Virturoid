@@ -261,7 +261,8 @@ short script, and says where to add a motor, a skill or a tool. To work on it:
 ```bash
 pip install -e ".[sim,test,web,isaac]" "jax>=0.4"
 python scripts/ci_gate.py run --tier fast     # the tests every change must pass, about 4 minutes
-python -m pytest -q                           # everything: two and a half hours on a GitHub runner
+python -m pytest -q                           # everything: two and a half hours on one machine
+python -m pytest -q --part 1/5                # a fifth of it. CI runs the five parts at the same time
 ```
 
 ## Roadmap

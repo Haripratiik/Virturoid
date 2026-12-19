@@ -20,12 +20,16 @@ reported "14 passed, 83 skipped" -- a green run -- for a tier whose entire purpo
 
 from __future__ import annotations
 
+import re
 import runpy
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GATE = runpy.run_path(str(REPO_ROOT / "scripts" / "ci_gate.py"))
+PARTS = runpy.run_path(str(REPO_ROOT / "scripts" / "suite_parts.py"))
 
 
 def _junit(cases: str) -> str:
@@ -105,6 +109,35 @@ class CiGateAuditTests(unittest.TestCase):
         reported every gate empty -- observed while building this script."""
         cases = '<testcase file="tests/test_moat_panel.py" classname="TopLevel" name="a" time="0.1" />'
         self.assertEqual(self._audit(_junit(cases)), [])
+
+
+class SuitePartsTests(unittest.TestCase):
+    """CI runs the full suite as several parts. A file in none of them would never run, under five green checks."""
+
+    def test_every_test_file_is_in_exactly_one_part(self):
+        files = sorted(f"tests/{p.name}" for p in (REPO_ROOT / "tests").glob("test_*.py"))
+        files.append("tests/test_written_tomorrow.py")                  # not in the table of times
+        for of in (1, 2, 5, 9):
+            parts = PARTS["split"](files, of)
+            self.assertEqual(len(parts), of)
+            self.assertEqual(sorted(f for p in parts for f in p), sorted(files))
+
+    def test_ci_runs_every_part_it_counts(self):
+        text = (REPO_ROOT / ".github" / "workflows" / "python-ci.yml").read_text(encoding="utf-8")
+        listed = [int(n) for n in re.search(r"part: \[([\d, ]+)\]", text)[1].split(",")]
+        self.assertEqual(listed, list(range(1, len(listed) + 1)))
+        self.assertIn("--part ${{ matrix.part }}/${{ strategy.job-total }}", text)
+
+    def test_the_option_runs_this_part_and_nothing_else(self):
+        files = ["tests/test_ci_gate.py", "tests/test_moat_panel.py", "tests/test_gene_validation.py"]
+        ran = []
+        for n in (1, 2):
+            out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
+                                  "--part", f"{n}/2", *files], cwd=REPO_ROOT, capture_output=True, text=True).stdout
+            here = {line.split("::")[0] for line in out.splitlines() if "::" in line}
+            self.assertTrue(here, out)
+            ran += here
+        self.assertEqual(sorted(ran), sorted(files))
 
 
 if __name__ == "__main__":
