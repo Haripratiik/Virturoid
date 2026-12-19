@@ -157,15 +157,7 @@ Each verified gait is stored as a few numbers: the parameters that worked, the v
 it. The key is the body's shape, a fingerprint of the kinematic graph plus the mass. A new robot is compared with bodies
 that stand on the same number of legs, and its search starts from the nearest one.
 
-```mermaid
-flowchart LR
-    new["a new body"] --> near["its nearest verified bodies,<br/>by skeleton and mass"]
-    near -->|"their tuned numbers"| search["search on this body,<br/>in physics"]
-    search --> verdict{"credible walk,<br/>re-run from its<br/>stored numbers?"}
-    verdict -->|"yes"| bank["banked: numbers,<br/>verdict, error bar"]
-    verdict -->|"no"| named["named for what it is:<br/>skates, circles, lurches, falls"]
-    bank --> near
-```
+![A new body starts its search from its nearest verified bodies, and a credible walk is banked for the next one](../assets/gait_memory.svg)
 
 What that is worth today: recall works, and most of the time it changes nothing.
 

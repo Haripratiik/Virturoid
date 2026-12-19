@@ -1,0 +1,40 @@
+<svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The tools in order: get a robot, look at it, work on it, prove it, and go back to work while it is not good enough, then export it" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="250" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">From a robot to a verdict, and back until it holds</text>
+  <rect x="14" y="70" width="164" height="104" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="96" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Get a robot</text>
+  <text x="96" y="119" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">get_design_schema</text>
+  <text x="96" y="136" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">submit_design</text>
+  <text x="96" y="153" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">ingest_project</text>
+  <rect x="216" y="70" width="164" height="104" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="298" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Look at it</text>
+  <text x="298" y="119" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">get_robot</text>
+  <text x="298" y="136" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">render_view</text>
+  <text x="298" y="153" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">critique_design</text>
+  <rect x="418" y="70" width="170" height="104" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="503" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Work on it</text>
+  <text x="503" y="119" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">edit_robot</text>
+  <text x="503" y="136" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">train_held, get_job</text>
+  <text x="503" y="153" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">create_scene, run_task</text>
+  <rect x="620" y="70" width="164" height="104" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="702" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Prove it</text>
+  <text x="702" y="128" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">verify_robot</text>
+  <text x="702" y="145" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">calibrate_to_hardware</text>
+  <rect x="822" y="70" width="164" height="104" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="904" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Take it away</text>
+  <text x="904" y="137" text-anchor="middle" font-size="12" fill="#a7b0ba" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">export_held</text>
+  <path d="M180 122 H212" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M382 122 H414" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M590 122 H616" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M786 122 H818" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M702 176 V212 H503 V180" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="602" y="232" text-anchor="middle" font-size="13" fill="#a7b0ba">not good enough yet</text>
+</svg>

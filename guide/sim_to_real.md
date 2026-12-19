@@ -5,15 +5,7 @@ newton-metres. It changes the model only where your log supports the change.
 
 No number from this path comes from a physical robot yet. So far every log came from a simulated stand-in.
 
-```mermaid
-flowchart LR
-    plan["<b>plan</b><br/>one joint at a time,<br/>inside its own limits"] --> robot["<b>your robot</b><br/>runs the plan"]
-    robot --> log["<b>your log</b><br/>torque, current<br/>or position"]
-    log --> gap["<b>the gap</b><br/>which joint, which<br/>parameter, how much"]
-    gap --> fit["<b>the fit</b><br/>damping, inertia, friction,<br/>each with an interval"]
-    fit -->|"tracks your log better,<br/>and no single number<br/>explains it"| apply["written to your model,<br/>undone in one call"]
-    fit -->|"anything else"| hold["withheld,<br/>and the reason named"]
-```
+![From a plan to your log to a fit, which is written to the model only when the log supports it](../assets/gap_to_your_robot.svg)
 
 `calibrate_to_hardware` is the entry point for your agent. Each step is also a tool of its own.
 

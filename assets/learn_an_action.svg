@@ -1,0 +1,46 @@
+<svg viewBox="0 0 1000 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Learning an action: the language model writes a program with free numbers and a check, a search in imagination tunes the numbers and reports back in words, 16 fresh tries go to a referee written beforehand, and 12 of 16 with at most one fall counts as learned" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="322" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">From a sentence to a learned action</text>
+  <rect x="16" y="78" width="172" height="98" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="102" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">A sentence</text>
+  <text x="102" y="133" text-anchor="middle" font-size="13" fill="#a7b0ba">go under the bar and</text>
+  <text x="102" y="150" text-anchor="middle" font-size="13" fill="#a7b0ba">come out the other side</text>
+  <rect x="222" y="78" width="204" height="98" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="324" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Language model writes</text>
+  <text x="324" y="133" text-anchor="middle" font-size="13" fill="#a7b0ba">a program with free numbers,</text>
+  <text x="324" y="150" text-anchor="middle" font-size="13" fill="#a7b0ba">a check that scores a try</text>
+  <rect x="460" y="78" width="180" height="98" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="550" y="114" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">Search in imagination</text>
+  <text x="550" y="133" text-anchor="middle" font-size="13" fill="#a7b0ba">40 candidates,</text>
+  <text x="550" y="150" text-anchor="middle" font-size="13" fill="#a7b0ba">12 rounds</text>
+  <rect x="674" y="78" width="106" height="98" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="727" y="114" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">Fresh tries</text>
+  <text x="727" y="133" text-anchor="middle" font-size="13" fill="#a7b0ba">16, all</text>
+  <text x="727" y="150" text-anchor="middle" font-size="13" fill="#a7b0ba">imagined</text>
+  <rect x="814" y="78" width="170" height="98" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="899" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Referee</text>
+  <text x="899" y="133" text-anchor="middle" font-size="13" fill="#a7b0ba">written first, by an agent</text>
+  <text x="899" y="150" text-anchor="middle" font-size="13" fill="#a7b0ba">who never saw the method</text>
+  <path d="M190 127 H218" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <path d="M428 127 H456" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M642 127 H670" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M782 127 H810" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <path d="M550 178 V218 H324 V182" fill="none" stroke="#338ced" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="437" y="238" text-anchor="middle" font-size="13" fill="#a7b0ba">what the best try did, in words</text>
+  <rect x="598" y="232" width="202" height="70" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="699" y="263" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Learned</text>
+  <text x="699" y="282" text-anchor="middle" font-size="13" fill="#a7b0ba">12 of 16 or better, 1 fall at most</text>
+  <rect x="814" y="232" width="170" height="70" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="1.7"/>
+  <text x="899" y="263" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Not learned</text>
+  <text x="899" y="282" text-anchor="middle" font-size="13" fill="#a7b0ba">and counted as such</text>
+  <path d="M860 178 V204 H699 V228" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <path d="M920 178 V228" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+</svg>

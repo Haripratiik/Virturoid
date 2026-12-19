@@ -65,38 +65,7 @@ name, with their numbers, the words that asked for them and how often they worke
 The world runs on the wall clock. If the language model thinks for ten seconds, ten seconds pass. So the fast loops
 never wait for it.
 
-```mermaid
-flowchart LR
-    subgraph sense["What the robot senses"]
-        imu["IMU, joint encoders,<br/>foot force and touch"]
-        lidar["lidar, 10 Hz"]
-        cam["head camera<br/>colour and depth, 5 Hz"]
-    end
-    subgraph know["What it knows"]
-        est["state estimate:<br/>where am I, how fast"]
-        det["object detector<br/>in its own process"]
-        floor["floor shape:<br/>trenches and steps"]
-        mem["memory: objects out of view,<br/>map, waypoints, searched floor"]
-    end
-    subgraph act["What it does"]
-        exec["sub-goal executor, 10 Hz:<br/>paths, stopping, checks"]
-        imag["imagination:<br/>a jump is tried 12 to 36 times<br/>before it is made"]
-        net["body network, 50 Hz"]
-        joints["12 joints"]
-    end
-    llm["language model<br/>woken only when the sub-goals are done,<br/>something blocks the way,<br/>or a search finds its object"]
-    imu --> est
-    lidar --> est
-    cam --> det --> mem
-    cam --> floor --> mem
-    est --> mem
-    mem --> exec
-    est --> net
-    exec <--> imag
-    exec --> net --> joints
-    exec -->|"a page of words and numbers"| llm
-    llm -->|"sub-goals in words"| exec
-```
+![The live runtime: sensors feed an estimate and a memory, an executor plans and checks jumps in imagination, a body network moves the joints, and the language model is asked only when needed](../assets/live_runtime.svg)
 
 The language model never sees the simulator's true state, and neither does the network. It reads a page such as
 *"#2 trench, 0.15 m wide, 1.2 m ahead"* and answers with sub-goals such as *"go to #1 across #2 with hopa"*. If
@@ -134,16 +103,7 @@ python action_model/rt_server.py action_model/runs/ep2 yard_green_back 6164 --de
 Some actions are not a gait at all: crouching under a bar, leaning on a door. For those the language model writes two
 short files, and physics does the rest.
 
-```mermaid
-flowchart LR
-    words["“Go under the bar and<br/>come out the other side.”"] --> write["the language model writes<br/>a program with free numbers<br/>and a check that scores a try"]
-    write --> search["search in imagination:<br/>40 candidates, 12 rounds"]
-    search -->|"what the best try did, in words"| write
-    search --> fresh["16 fresh imagined tries"]
-    fresh --> referee["a referee that was written first,<br/>by an agent that never saw the method"]
-    referee -->|"12 of 16 or better,<br/>at most 1 fall"| yes["learned"]
-    referee -->|"anything less"| no["not learned, and counted as such"]
-```
+![From a sentence to a learned action: write, search in imagination, try again fresh, and let a referee decide](../assets/learn_an_action.svg)
 
 The program is a list of segments (walk like this, hold this pose, push here) whose numbers may be given as ranges. The
 check is a function over the record of one try. Both examples in [`examples/`](examples) were written by Claude Haiku
@@ -164,19 +124,7 @@ python action_model/tools/gen_judge.py --body 6164 --task 4 --prog action_model/
 
 ## 4. How the body was taught
 
-```mermaid
-flowchart LR
-    bodies["128 original bodies<br/>from the simulator's compiler"] --> ppo
-    subgraph ppo["teachers: PPO on the GPU, thousands of robots at once"]
-        t1["walk, trot, pace,<br/>back up, turn"]
-        t2["run"]
-        t3["bound, jump,<br/>lift one leg"]
-        t4["runs, bounds and jumps<br/>that turn"]
-    end
-    ppo --> merge["one student learns from all of them:<br/>each teacher labels only the commands it knows,<br/>a turn may be labelled by its mirror image"]
-    merge --> z["one network, locked"]
-    z --> skills["every later skill is a search<br/>over its 13 numbers"]
-```
+![128 bodies, four kinds of teacher, one student, then the network is locked](../assets/how_it_was_taught.svg)
 
 The reward for a teacher can itself come from words. [`region_spec.py`](region_spec.py) turns *"run forward"* into ranges
 on a measured motion vector, and the distance to those ranges is the reward. A network that starts from random weights,
@@ -228,13 +176,7 @@ sideways, tilting or lowering the body while it walks, or placing one foot, and 
 No planner can ask for a motion the body does not have. Adding the missing motions one by one would only move the wall, so
 the next network is taught the body itself:
 
-```mermaid
-flowchart LR
-    cmd["command: velocity forward and sideways,<br/>turn rate, height, tilt,<br/>where one foot should go"] --> gb["general body network<br/>(train/train_gb.py)"]
-    world["slopes, stairs, gaps, rough ground,<br/>loose boxes and balls, shoves,<br/>starts from lying on the floor"] --> gb
-    sym["left and right mirrored<br/>inside the network, so it cannot limp"] --> gb
-    gb --> bar["replaces the locked network only if it wins<br/>at least 7 of 11 body tests by a margin,<br/>and still walks as well"]
-```
+![The next network: told more, taught in a harder world, and held to a bar before it replaces the locked one](../assets/next_network.svg)
 
 It is in training. No version has met that bar, so `nets/z.npz` is still the network everything above runs on.
 
