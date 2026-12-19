@@ -88,6 +88,25 @@ def _locomotion_rows(db_path: Path) -> int:
             return 0
 
 
+def test_a_redirected_memory_leaves_no_folder_where_the_default_one_would_be(tmp_path):
+    """Three writers made ``<cwd>/build/memory`` themselves before handing the path to ``MemoryDB``, which then wrote
+    somewhere else. The suite left an empty folder in the checkout, and CI reads that folder as a write to the real
+    bank. In a process of its own, because the redirect is measured against the folder the process STARTED in."""
+    here, elsewhere = tmp_path / "here", tmp_path / "elsewhere"
+    here.mkdir()
+    env = {**os.environ, "VIRTUROID_MEMORY_DIR": str(elsewhere), "PYTHONPATH": str(REPO_ROOT / "src")}
+    subprocess.run(
+        [sys.executable, "-c",
+         "from virturoid.services.agent_design_tools import _bank_to_flywheel\n"
+         "from virturoid.services.morphology_composer import compose_robot\n"
+         "_bank_to_flywheel(compose_robot('a robot dog', ensure_walkable=False), prompt='a robot dog',\n"
+         "                  task='locomotion', success_rate=None)"],
+        env=env, cwd=str(here), check=True,
+    )
+    assert (elsewhere / "virturoid_memory.db").exists(), "the design was not written at all"
+    assert not (here / "build").exists()
+
+
 def test_the_override_is_read_per_call_not_frozen_at_import():
     """A corpus-factory night and a test session must be able to differ in one process.
 

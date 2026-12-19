@@ -208,7 +208,8 @@ of what Virturoid can do.
 
 ## 11. Where to start in the code
 
-All of these are in [`src/virturoid/services/`](../src/virturoid/services).
+All of these are in [`src/virturoid/services/`](../src/virturoid/services). [Inside the simulator](../src/virturoid/README.md)
+has a short script that walks one robot through them, and says how to add a part, a skill or a tool.
 
 | Stage | Files |
 |---|---|

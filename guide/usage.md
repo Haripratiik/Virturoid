@@ -31,7 +31,7 @@ Add extras when you need them:
 | `rl` | JAX, PyTorch | GPU training |
 | `isaac` | usd-core | The OpenUSD and Isaac Lab hand-off |
 | `llm` | openai, anthropic, requests | Letting a language model design bodies without an agent |
-| `test` | pytest | Running the tests |
+| `test` | pytest, and the HTTP client the web app's tests use | Running the tests |
 | `all` | Everything above but `test` | Several GB |
 
 The package lives in `src/`, so `import virturoid` needs the install, or `PYTHONPATH=src`. The core alone

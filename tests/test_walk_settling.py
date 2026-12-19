@@ -260,4 +260,8 @@ def test_the_robustness_margin_separates_a_controller_from_one_lucky_float(groun
     rob = robustness_margin(grounded_cat, _CAT_ADOPTED, steps=_SETTLE_STEPS, n=2)
     assert rob["robustness_rel"] is None
     assert "one lucky float" in rob["note"]
-    assert all(v.startswith("0/") for v in rob["probes"].values()), rob["probes"]
+    # A SMALL change topples it. The coarse rung is left to the line above: a 10% change of all five parameters is
+    # another controller, and some of those walk (measured 2026-12-19 over 12 draws: 0 on Windows and 2 on Linux at
+    # 10%, none on either at 1% and 0.1%).
+    small = {rel: n for rel, n in rob["probes"].items() if float(rel) <= 0.01}
+    assert len(small) >= 2 and all(v.startswith("0/") for v in small.values()), rob["probes"]
