@@ -1,0 +1,298 @@
+{
+ "boxes": {
+  "bound@tl": "s_held_s1",
+  "bound@tr": "s_held_s1",
+  "walk@tl": "m_s_held_s1",
+  "walk@tr": "s_held_s1",
+  "trot@rtl": "t_all",
+  "trot@rtr": "s_held_s1",
+  "pronk@fwd": "s_held_s1",
+  "pronk@ftl": "m_t_all",
+  "pronk@ftr": "t_all"
+ },
+ "stop": "s_all",
+ "changed": {
+  "walk@tl": [
+   "s_all",
+   "m_s_held_s1"
+  ],
+  "pronk@ftl": [
+   "s_held_s1",
+   "m_t_all"
+  ]
+ },
+ "evidence": {
+  "bound@tl": {
+   "y": [
+    "s_held_s1",
+    12,
+    0
+   ],
+   "best mirror": [
+    "m_s_held_s1",
+    12,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     11,
+     0
+    ],
+    "m_s_held_s1": [
+     12,
+     0
+    ],
+    "m_s_all": [
+     12,
+     0
+    ],
+    "m_t_held": [
+     12,
+     0
+    ],
+    "m_t_all": [
+     12,
+     0
+    ]
+   }
+  },
+  "bound@tr": {
+   "y": [
+    "s_held_s1",
+    12,
+    0
+   ],
+   "best mirror": [
+    "m_s_held",
+    12,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     12,
+     0
+    ],
+    "m_s_held_s1": [
+     12,
+     0
+    ],
+    "m_s_all": [
+     11,
+     0
+    ],
+    "m_t_held": [
+     12,
+     0
+    ],
+    "m_t_all": [
+     12,
+     0
+    ]
+   }
+  },
+  "walk@tl": {
+   "y": [
+    "s_all",
+    4,
+    0
+   ],
+   "best mirror": [
+    "m_s_held_s1",
+    10,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     9,
+     0
+    ],
+    "m_s_held_s1": [
+     10,
+     0
+    ],
+    "m_s_all": [
+     3,
+     0
+    ],
+    "m_t_held": [
+     5,
+     -2
+    ],
+    "m_t_all": [
+     1,
+     0
+    ]
+   }
+  },
+  "walk@tr": {
+   "y": [
+    "s_held_s1",
+    10,
+    0
+   ],
+   "best mirror": [
+    "m_s_all",
+    3,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     1,
+     -1
+    ],
+    "m_s_held_s1": [
+     2,
+     0
+    ],
+    "m_s_all": [
+     3,
+     0
+    ],
+    "m_t_held": [
+     0,
+     0
+    ],
+    "m_t_all": [
+     3,
+     0
+    ]
+   }
+  },
+  "trot@rtl": {
+   "y": [
+    "t_all",
+    12,
+    0
+   ],
+   "best mirror": [
+    "m_s_held",
+    12,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     12,
+     0
+    ],
+    "m_s_held_s1": [
+     12,
+     0
+    ],
+    "m_s_all": [
+     12,
+     0
+    ],
+    "m_t_held": [
+     12,
+     0
+    ],
+    "m_t_all": [
+     12,
+     0
+    ]
+   }
+  },
+  "trot@rtr": {
+   "y": [
+    "s_held_s1",
+    12,
+    0
+   ],
+   "best mirror": [
+    "m_s_held",
+    12,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     12,
+     0
+    ],
+    "m_s_held_s1": [
+     9,
+     0
+    ],
+    "m_s_all": [
+     12,
+     0
+    ],
+    "m_t_held": [
+     12,
+     0
+    ],
+    "m_t_all": [
+     12,
+     0
+    ]
+   }
+  },
+  "pronk@ftl": {
+   "y": [
+    "s_held_s1",
+    11,
+    0
+   ],
+   "best mirror": [
+    "m_t_all",
+    12,
+    0
+   ],
+   "mirrors": {
+    "m_s_held": [
+     4,
+     -4
+    ],
+    "m_s_held_s1": [
+     10,
+     -2
+    ],
+    "m_s_all": [
+     8,
+     0
+    ],
+    "m_t_held": [
+     10,
+     -3
+    ],
+    "m_t_all": [
+     12,
+     0
+    ]
+   }
+  },
+  "pronk@ftr": {
+   "y": [
+    "t_all",
+    12,
+    0
+   ],
+   "best mirror": [
+    "m_s_held_s1",
+    11,
+    -1
+   ],
+   "mirrors": {
+    "m_s_held": [
+     6,
+     -1
+    ],
+    "m_s_held_s1": [
+     11,
+     -1
+    ],
+    "m_s_all": [
+     10,
+     -1
+    ],
+    "m_t_held": [
+     9,
+     -2
+    ],
+    "m_t_all": [
+     9,
+     0
+    ]
+   }
+  }
+ }
+}

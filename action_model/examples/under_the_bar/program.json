@@ -1,0 +1,26 @@
+{"segments": [
+ {"kind": "gait",
+  "T": {"lo": 2.0, "hi": 8.0, "init": 4.0},
+  "gait": "trot",
+  "v": 0.3,
+  "f": 2.2,
+  "duty": 0.65,
+  "swing": 0.15,
+  "turn": {"toward": [0.3, 0.0]},
+  "stop_within": 0.05
+ },
+ {"kind": "gait",
+  "T": {"lo": 4.0, "hi": 14.0, "init": 8.0},
+  "gait": "trot",
+  "v": {"lo": 0.2, "hi": 0.4, "init": 0.3},
+  "f": 2.2,
+  "duty": 0.65,
+  "swing": 0.15,
+  "turn": {"toward": [1.4, 0.0]},
+  "stop_within": 0.1,
+  "lower": {
+   "front": [0.0, {"lo": 0.0, "hi": 1.0, "init": 0.4}, {"lo": 0.9, "hi": 1.1, "init": 1.05}],
+   "hind": [0.0, {"lo": 0.0, "hi": 1.0, "init": 0.4}, {"lo": 0.9, "hi": 1.1, "init": 1.05}]
+  }
+ }
+]}

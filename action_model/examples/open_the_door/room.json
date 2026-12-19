@@ -1,0 +1,69 @@
+{
+ "objects": [
+  {
+   "name": "door",
+   "shape": "box",
+   "size": [
+    0.02,
+    0.175,
+    0.3
+   ],
+   "pos": [
+    1.0,
+    0.0,
+    0.3
+   ],
+   "fixed": true,
+   "mass": 1.0,
+   "joint": {
+    "type": "hinge",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "anchor": [
+     1.0,
+     -0.175,
+     0.3
+    ],
+    "range": [
+     0,
+     110
+    ],
+    "stiffness": 0.5,
+    "damping": 0.3
+   }
+  },
+  {
+   "name": "frame_left",
+   "shape": "box",
+   "size": [
+    0.25,
+    0.02,
+    0.3
+   ],
+   "pos": [
+    1.0,
+    0.195,
+    0.3
+   ],
+   "fixed": true
+  },
+  {
+   "name": "frame_right",
+   "shape": "box",
+   "size": [
+    0.25,
+    0.02,
+    0.3
+   ],
+   "pos": [
+    1.0,
+    -0.195,
+    0.3
+   ],
+   "fixed": true
+  }
+ ]
+}

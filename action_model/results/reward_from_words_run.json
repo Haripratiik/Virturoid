@@ -1,0 +1,10 @@
+{
+ "what": "a network trained from random weights with a reward built from the words for walking and running (region_spec.py): how many unseen bodies run on the first try",
+ "rows": [
+  {"iterations": 50, "bodies": 12, "runs_first_try": 0},
+  {"iterations": 100, "bodies": 12, "runs_first_try": 8},
+  {"iterations": 150, "bodies": 12, "runs_first_try": 12},
+  {"iterations": 200, "bodies": 12, "runs_first_try": 12},
+  {"iterations": 400, "bodies": 12, "runs_first_try": 12}
+ ]
+}

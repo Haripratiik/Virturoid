@@ -1,0 +1,63 @@
+<svg viewBox="0 0 1000 581" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Share of tries passed by the locked network on each body test" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1000" height="581" rx="12" fill="#0d1117"/>
+<text x="30" y="42" font-size="22" fill="#e6edf3" text-anchor="start" font-weight="700">What the locked network can do, and where it stops</text>
+<text x="30" y="66" font-size="14" fill="#9aa4af" text-anchor="start" font-weight="400">Share of tries passed on 12 bodies it never trained on, in simulation. The second half of this list is the next network's job.</text>
+<path d="M359.5 92 V560" stroke="#30363d" stroke-width="1"/>
+<text x="30" y="107" font-size="13" fill="#9aa4af" text-anchor="start" font-weight="400">on the flat</text>
+<text x="346" y="107" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">walk straight at 0.3 m/s</text>
+<path d="M360 96 H856.0 a4 4 0 0 1 4 4 V106 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="868" y="107.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">48 of 48</text>
+<text x="346" y="131" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">walk straight at 0.675 m/s</text>
+<path d="M360 120 H814.3 a4 4 0 0 1 4 4 V130 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="826.333" y="131.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">44 of 48</text>
+<text x="346" y="155" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">turn half round on the spot</text>
+<path d="M360 144 H856.0 a4 4 0 0 1 4 4 V154 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="868" y="155.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">48 of 48</text>
+<text x="346" y="179" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">keep walking through three shoves</text>
+<path d="M360 168 H856.0 a4 4 0 0 1 4 4 V178 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="868" y="179.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">48 of 48</text>
+<text x="30" y="212" font-size="13" fill="#9aa4af" text-anchor="start" font-weight="400">slopes</text>
+<text x="346" y="212" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">down 10 degrees</text>
+<path d="M360 201 H856.0 a4 4 0 0 1 4 4 V211 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="868" y="212.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">48 of 48</text>
+<text x="346" y="236" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">down 20 degrees</text>
+<path d="M360 225 H585.2 a4 4 0 0 1 4 4 V235 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="597.167" y="236.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">22 of 48</text>
+<text x="346" y="260" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">up 10 degrees</text>
+<path d="M360 249 H814.3 a4 4 0 0 1 4 4 V259 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="826.333" y="260.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">44 of 48</text>
+<text x="346" y="284" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">up 20 degrees</text>
+<text x="368" y="284.5" font-size="12.5" fill="#9aa4af" text-anchor="start" font-weight="400">0 of 48</text>
+<text x="30" y="317" font-size="13" fill="#9aa4af" text-anchor="start" font-weight="400">steps</text>
+<text x="346" y="317" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">down 5 cm</text>
+<path d="M360 306 H856.0 a4 4 0 0 1 4 4 V316 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="868" y="317.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">48 of 48</text>
+<text x="346" y="341" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">down 10 cm</text>
+<path d="M360 330 H616.4 a4 4 0 0 1 4 4 V340 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="628.417" y="341.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">25 of 48</text>
+<text x="346" y="365" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">up 5 cm</text>
+<path d="M360 354 H793.5 a4 4 0 0 1 4 4 V364 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="805.5" y="365.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">42 of 48</text>
+<text x="346" y="389" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">up 10 cm</text>
+<path d="M360 378 H397.7 a4 4 0 0 1 4 4 V388 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="409.667" y="389.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">4 of 48</text>
+<text x="30" y="422" font-size="13" fill="#9aa4af" text-anchor="start" font-weight="400">rough ground</text>
+<text x="346" y="422" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">bumps of 1 to 4 cm</text>
+<path d="M360 411 H533.1 a4 4 0 0 1 4 4 V421 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="545.083" y="422.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">17 of 48</text>
+<text x="346" y="446" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">down into a pit and out again</text>
+<path d="M360 435 H397.7 a4 4 0 0 1 4 4 V445 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="409.667" y="446.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">4 of 48</text>
+<text x="30" y="479" font-size="13" fill="#9aa4af" text-anchor="start" font-weight="400">contact</text>
+<text x="346" y="479" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">push a 0.5 kg box 0.8 m</text>
+<path d="M360 468 H522.7 a4 4 0 0 1 4 4 V478 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="534.667" y="479.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">16 of 48</text>
+<text x="346" y="503" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">push a 2 kg box 0.8 m</text>
+<path d="M360 492 H376.8 a4 4 0 0 1 4 4 V502 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="388.833" y="503.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">2 of 48</text>
+<text x="346" y="527" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">push a block up a ramp</text>
+<text x="368" y="527.5" font-size="12.5" fill="#9aa4af" text-anchor="start" font-weight="400">0 of 48</text>
+<text x="346" y="551" font-size="13" fill="#e6edf3" text-anchor="end" font-weight="400">get up after a fall</text>
+<path d="M360 540 H410.7 a4 4 0 0 1 4 4 V550 a4 4 0 0 1 -4 4 H360 Z" fill="#338ced"/>
+<text x="422.688" y="551.5" font-size="12.5" fill="#e6edf3" text-anchor="start" font-weight="400">21 of 192</text>
+</svg>

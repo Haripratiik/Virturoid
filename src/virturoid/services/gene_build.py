@@ -1102,7 +1102,7 @@ def _build_legged_package(gene: RobotGene, prompt: str, output_dir: Path, contro
     try:
         from virturoid.services.gait_quality import classify as _classify
         from virturoid.services.morph_policy import crawl_gait_rollout
-        rr_crawl = crawl_gait_rollout(gene, steps=900, record_qpos=True)
+        rr_crawl = crawl_gait_rollout(gene, steps=900, record_qpos=True, as_shipped=True)   # as verify runs it
         _recipe_cred = _classify(rr).startswith("CREDIBLE")
         _crawl_cred = _classify(rr_crawl).startswith("CREDIBLE")
         _crawl_wins = (_crawl_cred and not _recipe_cred) or (
@@ -1473,8 +1473,13 @@ def _program_fingerprint(program: dict) -> str:
 
 
 def _run_exported_controller(gene, program: dict, controller_source: str, *, steps: int = 1200,
-                             control_hz: float = _EXPORT_CONTROL_HZ) -> dict:
+                             control_hz: float = _EXPORT_CONTROL_HZ, on_tick=None) -> dict:
     """DRIVE THE CONTROLLER THIS PACKAGE SHIPS, and measure what it does. deploy==measure, made literal.
+
+    ``on_tick(t, data, tgt, graph)``, when given, is called at every control tick after the target is computed and
+    before it is applied, so ``motion_recorder`` can log the state the controller acted from and the target it
+    issued. It only reads: the rollout and every number returned are the same with or without it, and the
+    recorder's parity test checks that.
 
     The exported gait used to be "verified" by ``recipe_rollout_morph(gene, MorphPolicy(seed=0), cpg=CPG_DEFAULT)``
     under a comment reading "zero residual + CPG prior == the exported bare gait". Measured on a real Menagerie
@@ -1555,6 +1560,7 @@ def _run_exported_controller(gene, program: dict, controller_source: str, *, ste
     tau_up = upright_height_ratio(feet.n)
     foot_h = np.empty((int(steps) + 1, feet.n))                  # row 0 = the state the first step starts from
     foot_h[0] = feet.heights(data)
+    feet.begin_skid()
     up_steps = 0
     inv = _Inversion()                                           # did it go upside down (measurement only)
     alive = int(steps); hr = 1.0; qpos_frames = []; tgt = None
@@ -1564,12 +1570,15 @@ def _run_exported_controller(gene, program: dict, controller_source: str, *, ste
             tgt = np.empty(graph.n_tokens)
             for n, k in zip(names, order):                       # name -> this body's own token index
                 tgt[k] = float(out[n])
+            if on_tick is not None:
+                on_tick(t, data, tgt, graph)
         for k in range(graph.n_tokens):
             tau = kp * (float(tgt[k]) - float(data.qpos[qadr[k]])) - kd * float(data.qvel[vadr[k]])
             data.ctrl[act_u[k]] = float(np.clip(tau, -clamps[k], clamps[k]))
         mujoco.mj_step(model, data)
         if not np.all(np.isfinite(data.qpos)):
             alive = t; break
+        feet.note_skid(data, dt, data.qpos[bq], data.qpos[bq + 1], data.qpos[bq + 2])  # skid + timing (crawl's rule)
         if t % frame_every == 0:
             qpos_frames.append(data.qpos.copy())
         q = data.qpos[bq + 3:bq + 7]
@@ -1594,6 +1603,8 @@ def _run_exported_controller(gene, program: dict, controller_source: str, *, ste
          "n_feet": int(feet.n), "steps": int(steps), "frame_every": frame_every,
          "qpos_frames": qpos_frames}
     r.update(inv.disclose(alive, _by_height))                    # {} unless it went upside down
+    r.update(feet.skid_disclosure())                             # {} unless it travelled
+    r.update(feet.timing_disclosure())                           # duty, flights: walk or run
     r["verdict"] = classify(r)
     r["measured_by"] = {
         "what_was_driven": "software/gait_controller.py (GaitController.infer) on software/control_program.json",
@@ -1614,10 +1625,19 @@ def _run_exported_controller(gene, program: dict, controller_source: str, *, ste
     return r
 
 
-def _verify_exported_gait(gene, program: dict, controller_source: str, *, steps: int = 1200) -> dict:
+def _verify_exported_gait(gene, program: dict, controller_source: str, *, steps: int | None = None) -> dict:
     """Measure the exported control program by RUNNING IT (see :func:`_run_exported_controller`), and classify the
     result — so the program can state honestly whether the controller it ships walks this body. Best-effort: a
-    body the rollout cannot run on reports credible=False (conservative) and says why."""
+    body the rollout cannot run on reports credible=False (conservative) and says why.
+
+    THE HORIZON IS THE ONE A WALK IS JUDGED AT EVERYWHERE ELSE: ``gait_flywheel._SETTLE_STEPS``, 12 s, long
+    enough for ``gait_quality``'s settling gate to ask whether the body was still walking at the end. It was 1200
+    steps (2.4 s), where that gate is off. MEASURED 2026-12-08 on the 32 corpus bodies: 12 packages were marked
+    ``verified_walk`` at 1200 steps and 4 of them fell within 6 s (three crawl programs reared over backwards at
+    3.2, 4.4 and 5.4 s, one trot rolled over), so a third of the "verified" walks were robots about to fall."""
+    if steps is None:
+        from virturoid.services.gait_flywheel import _SETTLE_STEPS
+        steps = _SETTLE_STEPS
     try:
         r = _run_exported_controller(gene, program, controller_source, steps=steps)
         return {"credible": str(r["verdict"]).startswith("CREDIBLE"), "forward_m": float(r["forward"]),

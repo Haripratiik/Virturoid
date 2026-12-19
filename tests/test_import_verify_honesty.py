@@ -296,9 +296,10 @@ def test_walkable_template_helps_a_real_menagerie_go2():
     ledger and ``composition_notes`` both state.
 
     THE GO2 NO LONGER NEEDS IT. Since the crawl's swing lifts each foot the way that leg lifts it (2026-10-11),
-    our gait walks the imported Go2 0.96 m here (5.66 m at the 6000-step horizon), so the premise below moved to
-    the ANYmal C, which our gait still cannot walk: measured 0.0 m CROUCH before, 2.774 m CREDIBLE WALK after
-    adopting the template, 44.97 -> 9.95 kg. The test keeps its name so its history stays readable.
+    our gait moved the imported Go2 0.96 m here (5.66 m at the 6000-step horizon, under the earlier crawl law; the
+    foot-skid gate now reads that 5.66 m as SKATES, and the controller that ships crouches it), so the premise
+    below moved to the ANYmal C, which our gait still cannot walk: measured 0.0 m CROUCH before, 2.774 m CREDIBLE
+    WALK after adopting the template, 44.97 -> 9.95 kg. The test keeps its name so its history stays readable.
     """
     from virturoid.services.edit_operators import adopt_walkable_template
     from virturoid.services.robot_import import import_robot

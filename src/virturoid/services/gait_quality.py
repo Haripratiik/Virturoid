@@ -323,8 +323,36 @@ _MIN_PATH_M = 0.05
 #: (most of the natives' own credible points) sit between the two. Measured offline on the 69 rollouts that pass
 #: every gate today, requiring the legs' mean flight share to reach 0.5 would keep all 22 stepping ones and 22 of 38
 #: partial ones and reject all 9 dragging ones; it would also reject 5 of the 10 natives' own credible points.
+#:
+#: RE-MEASURED 2026-12-08: THOSE DRAGS DO NOT REPRODUCE. Every body named above is one whose crawl swing pressed
+#: the foot DOWN until the fix that landed ten hours after this note (51c2e9a: on every Menagerie quadruped tried,
+#: "the leg meant to be in the air was the one pushing"). Today the Go2 twin at the native seed-0 point steps on
+#: every leg (each foot makes 76 to 98% of its progress in the air), and the native Go2's seed-101 search finds a
+#: point where every leg makes 85 to 104%. Two corrections to the instrument, too: the lowest-point "toe" reads a
+#: rocking flat foot as sliding (the lowest point jumps from heel to toe while the material stays put), so slip is
+#: now read off the velocity of the foot's own material at the contact. On that measure, across 122 CREDIBLE WALK
+#: rollouts on 25 composed bodies (corpus clips, exported programs, shipped-law search points) no belly or trunk
+#: ever carried load, nothing tipped past 52 degrees, and the worst single foot slid 0.34 of the body's travel while
+#: loaded (an eight-legged robot's front pair; p90 0.17). The Unitree models skid about as much: at the Go2's
+#: seed-0 point, native and twin, and on the A1 twin at its native's point, the front feet skid 0.28 to 0.36 of the
+#: travel while loaded and still make over half their progress in the air. So no flight-share gate is added.
+#:
+#: WHAT THE SAME AUDIT FOUND INSTEAD IS SKATING, which is what ``_MAX_FOOT_SKID`` below refuses.
 _MIN_CADENCE = 1.0
 _MIN_SUPPORT = 0.25
+
+#: A FOOT THAT SLIDES WHILE IT CARRIES WEIGHT IS NOT STEPPING. ``foot_skid`` (``morph_policy._FootClearance``) is,
+#: per foot, how far the foot's own material slid along the body's travel while the floor loaded it, as a share of
+#: that travel; a walk is refused once any foot reaches this. MEASURED 2026-12-08, after the audit above: the product
+#: fit, run on the 32 corpus bodies under both crawl laws, adopted 42 walks every other gate passes, and two of them
+#: skate. The long-legged quad at the shipped default gait paddles: its front feet slide back 1.14 and 1.28 of the
+#: travel while loaded and its hind feet are dragged forward 0.75 and 0.71. The scorpion's shipped-law point slides
+#: one foot back 0.60 while two are dragged forward 0.59 and 0.44. One banked row skates too (an eight-legged
+#: quadruped, 0.54). On the clean side, across about 250 credible rollouts (the 122 above, 83 banked rows, 39
+#: adopted fits, the Unitree natives and twins) no foot slid more than 0.36. The bar sits in that gap, with room
+#: for the clean side's spread, and it has a known miss: the crab's default-law fit drags two feet that never lift,
+#: 0.43 to 0.46 of the travel, under it. A rollout that did not measure the skid (an older stored dict) keeps its verdict.
+_MAX_FOOT_SKID = 0.5
 
 #: Net travel along +x a credible walk needs. Named because it now has a second reader: a body that is up and
 #: stepping and went at least this far the OTHER way reads WALKS BACKWARD rather than "FORWARD BUT SHORT".
@@ -390,6 +418,19 @@ def course_summary(r: dict) -> dict | None:
             "source": "trace"}
 
 
+def _skid_words(r: dict) -> str:
+    """Which foot skated, how far and which way, for the SKATES verdict."""
+    sk = [float(x) for x in (r.get("foot_skid") or [])]
+    if not sk:
+        return f"a loaded foot slid {float(r.get('foot_skid_max', 0.0)):.0%} of the body's travel"
+    k = max(range(len(sk)), key=lambda i: abs(sk[i]))
+    way = "back" if sk[k] < 0 else "forward"
+    n = sum(1 for x in sk if abs(x) >= _MAX_FOOT_SKID)
+    more = f", {n} of {len(sk)} feet past {_MAX_FOOT_SKID:.0%}" if n > 1 else ""
+    return (f"foot {k} slid {way} {abs(sk[k]):.0%} as far as the body travelled while it carried weight{more}: "
+            f"the feet slide along the floor instead of stepping")
+
+
 def classify(r: dict) -> str:
     """Explicit, honest verdict from the anti-Goodhart metrics + orientation + SETTLING + COURSE. A CREDIBLE WALK
     requires the scalar gates AND a LEVEL body AND a RATE THAT HOLDS AND A COURSE IT HELD:
@@ -402,10 +443,13 @@ def classify(r: dict) -> str:
       delta-x, so a circular path whose far side happens to sit at +x books that delta-x as travel: measured, the
       offline lynx's fragile operating point walks a 2.2 m loop back past its own start line and reported
       CREDIBLE WALK, 1.582 m. See ``course_summary``.
+    * FEET THAT STEP: a body whose loaded feet slide along the floor has skated, not walked, however upright and
+      on course it stayed. See ``_MAX_FOOT_SKID`` for the two adopted walks that did exactly this.
 
-    All three extra gates are judged only from what the rollout actually recorded: orientation and course need the
+    All four extra gates are judged only from what the rollout actually recorded: orientation and course need the
     qpos trace (or, for course, the rollout's own per-step accumulation), settling needs a trace of at least
-    ``_SETTLE_MIN_STEPS``. A metric-only call keeps the scalar verdict.
+    ``_SETTLE_MIN_STEPS``, the skid needs the rollout's own ``foot_skid``. A metric-only call keeps the scalar
+    verdict.
 
     A BODY THAT WENT UPSIDE DOWN FELL, whatever its trunk height says (see ``flip_summary``). It reads
     "FELL by FLIP-OVER (...)" ahead of every other diagnosis, and ``survived`` is read as False for it, so the
@@ -432,9 +476,13 @@ def classify(r: dict) -> str:
                                 or c["heading_dev_max_deg"] >= _HARD_HEADING_DEV)
     milled = c is not None and c["straightness"] is not None and c["straightness"] < _MIN_STRAIGHTNESS
     on_course = c is None or not (turned or milled)
+    skid = r.get("foot_skid_max")
+    skates = skid is not None and float(skid) >= _MAX_FOOT_SKID
     scalars_ok = survived and up >= 0.6 and cad >= _MIN_CADENCE and sup >= _MIN_SUPPORT and fwd >= _MIN_FORWARD_M
-    if scalars_ok and level and holds and on_course:
+    if scalars_ok and level and holds and on_course and not skates:
         return "CREDIBLE WALK"
+    if scalars_ok and level and holds and on_course:      # every gate but the skid: the feet slide, not step
+        return f"SKATES ({_skid_words(r)})"
     if flip is not None:
         # FIRST, because it is the one diagnosis every branch below would get wrong: the Euler-mode naming reads a
         # backwards flip as ROLL-OVER (or YAW-DRIFT, its yaw jumps a half-turn too) and the lurch branch reads it

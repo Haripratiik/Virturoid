@@ -145,8 +145,17 @@ def reward_features_from_rollout(r: dict) -> dict:
     }
 
 
-def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None) -> dict:
+def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None, as_shipped: bool = True) -> dict:
     """Roll out the crawl gait with ``params`` and return {fitness, forward, height_ratio, survived, ...}.
+
+    WHAT RUNS IS THE CONTROLLER A PACKAGE SHIPS (``as_shipped=True``, the default since 2026-12-12): the exported
+    ``GaitController`` source, targets clamped to the joint range and sampled at the export rate, exactly as
+    ``crawl_gait_rollout(as_shipped=True)`` documents. Every fit, bank write, certificate and reward search that
+    goes through here therefore measures the program the customer gets. Before the switch they measured the default
+    law (targets recomputed every physics step, never clamped). MEASURED 2026-12-08 on the 32-body corpus with an
+    unbounded fit under each law: 24 bodies adopt a credible walk under the default law, 19 under the shipped one,
+    0 under the shipped law only; the 5 lost (deer, fox, giraffe, horse, a small quadruped robot) walked only with
+    targets past their joint range, which a real servo clamps. ``as_shipped=False`` keeps the old law for A/B.
 
     Default fitness is UN-GAMEABLE: forward travel counts only when the body stays upright (height_ratio >= 0.6)
     and survives; a fall scores negative so it can never win.
@@ -168,7 +177,7 @@ def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None) -> d
     from virturoid.services.morph_policy import crawl_gait_rollout
     p = _clip(params)
     r = crawl_gait_rollout(gene, steps=steps, freq=p["freq"], hip_amp=p["hip_amp"], knee_amp=p["knee_amp"],
-                           kp=p["kp"], kd=p["kd"], record_qpos=True)
+                           kp=p["kp"], kd=p["kd"], record_qpos=True, as_shipped=as_shipped)
     # HOW MUCH PHYSICS THIS ACTUALLY BOUGHT. ``horizon_steps`` is what was ASKED for; this is what was
     # INTEGRATED before the body collapsed (or 0 when the rollout never ran a step at all). A caller that
     # declines a body "at the 6000-step horizon" is entitled to know whether any rollout ever reached it —

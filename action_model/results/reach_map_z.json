@@ -1,0 +1,30 @@
+{
+ "what": "tools/probes.py on nets/z.npz, 12 unseen bodies, 4 tries each",
+ "rows": [
+  {"probe": "P1", "variant": "10", "pass": 44, "tries": 48},
+  {"probe": "P1", "variant": "20", "pass": 0, "tries": 48},
+  {"probe": "P1", "variant": "30", "pass": 0, "tries": 48},
+  {"probe": "P1", "variant": "35", "pass": 0, "tries": 48},
+  {"probe": "P2", "variant": "10", "pass": 48, "tries": 48},
+  {"probe": "P2", "variant": "20", "pass": 22, "tries": 48},
+  {"probe": "P2", "variant": "30", "pass": 0, "tries": 48},
+  {"probe": "P2", "variant": "35", "pass": 0, "tries": 48},
+  {"probe": "P3", "variant": "5", "pass": 42, "tries": 48},
+  {"probe": "P3", "variant": "10", "pass": 4, "tries": 48},
+  {"probe": "P3", "variant": "15", "pass": 0, "tries": 48},
+  {"probe": "P4", "variant": "5", "pass": 48, "tries": 48},
+  {"probe": "P4", "variant": "10", "pass": 25, "tries": 48},
+  {"probe": "P4", "variant": "15", "pass": 6, "tries": 48},
+  {"probe": "P5", "variant": "pit", "pass": 4, "tries": 48},
+  {"probe": "P6", "variant": "rough", "pass": 17, "tries": 48},
+  {"probe": "P8", "variant": "180", "pass": 48, "tries": 48},
+  {"probe": "P14", "variant": "falls", "pass": 21, "tries": 192},
+  {"probe": "P15", "variant": "0.5", "pass": 16, "tries": 48},
+  {"probe": "P15", "variant": "1.0", "pass": 3, "tries": 48},
+  {"probe": "P15", "variant": "2.0", "pass": 2, "tries": 48},
+  {"probe": "P16", "variant": "ramp", "pass": 0, "tries": 48},
+  {"probe": "P18", "variant": "shoves", "pass": 48, "tries": 48},
+  {"probe": "P19", "variant": "0.3", "pass": 48, "tries": 48},
+  {"probe": "P19", "variant": "0.675", "pass": 44, "tries": 48}
+ ]
+}

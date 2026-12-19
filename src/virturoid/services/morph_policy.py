@@ -949,6 +949,7 @@ def recipe_rollout_morph(gene, policy: MorphPolicy | None = None, *, steps: int 
     feet = _FootClearance(model, data, build_appendage_map(model).legs, act_u)
     foot_h = np.empty((steps + 1, feet.n))                  # row 0 = the state the first step starts from
     foot_h[0] = feet.heights(data)
+    feet.begin_skid()
     up_steps = 0
     inv = _Inversion()                                      # did it go upside down (measurement only)
     tau_up = upright_height_ratio(feet.n)                   # per-body upright stance-height threshold (WS3)
@@ -1012,6 +1013,7 @@ def recipe_rollout_morph(gene, policy: MorphPolicy | None = None, *, steps: int 
         mujoco.mj_step(model, data)
         if not np.all(np.isfinite(data.qpos)):
             alive = t; break
+        feet.note_skid(data, dt, data.qpos[bq], data.qpos[bq + 1], data.qpos[bq + 2])  # skid + timing (measurement)
         if record_frames and t % frame_every == 0:
             frames.append(capture(data, model))
         if record_qpos and t % frame_every == 0:
@@ -1060,6 +1062,8 @@ def recipe_rollout_morph(gene, policy: MorphPolicy | None = None, *, steps: int 
            "upright_tau": round(tau_up, 3), "n_feet": int(feet.n),
            "n_tokens": graph.n_tokens, "feature_dim": graph.feature_dim}
     out.update(inv.disclose(alive, _by_height))                  # {} unless it went upside down
+    out.update(feet.skid_disclosure())                           # {} unless it travelled
+    out.update(feet.timing_disclosure())                         # duty, flights: walk or run
     if record_qpos:
         out["qpos_frames"] = qpos_frames or []
     if record_frames and z0:
@@ -1133,13 +1137,15 @@ _GAIT_TUNE_GRID = [(1.5, 0.9, 1.0, 32.0, 1.5), (1.5, 0.9, 1.0, 120.0, 6.0), (1.5
 # here; the scaling law replaced them, because a table only ever covers the bodies someone already swept.
 
 
-def tune_crawl_gait(gene, *, steps: int = 800, grid=None, cache: bool = True) -> dict:
+def tune_crawl_gait(gene, *, steps: int = 800, grid=None, cache: bool = True, as_shipped: bool = False) -> dict:
     """Find an open-loop crawl-gait op-point (freq, hip_amp, knee_amp, kp, kd) that makes THIS body a CREDIBLE
     WALK, and cache it on ``gene.metadata['gait_params']`` so verify/deploy reuse it. The default is tuned for the
     quad; a many-leg body needs a different stride/freq and STIFFNESS (measured: kp/kd is what crosses many bodies
     from CROUCH to a credible walk). CACHE-ONLY-IF-CREDIBLE (never regress): only override the default when a
     config is a genuine CREDIBLE WALK confirmed by a 2nd longer rollout. If nothing is robustly credible, we leave
-    the default untouched and say so honestly (that body needs learn_gait). Deterministic; no policy, no GPU."""
+    the default untouched and say so honestly (that body needs learn_gait). Deterministic; no policy, no GPU.
+
+    ``as_shipped`` tunes the controller a package ships (see ``crawl_gait_rollout``) instead of the default law."""
     from virturoid.services.gait_quality import classify
     grid = grid or _GAIT_TUNE_GRID
 
@@ -1147,7 +1153,8 @@ def tune_crawl_gait(gene, *, steps: int = 800, grid=None, cache: bool = True) ->
         return cfg if len(cfg) == 5 else (cfg[0], cfg[1], cfg[2], 32.0, 1.5)
 
     def _eval(f, h, k, kp, kd, n):
-        r = crawl_gait_rollout(gene, steps=n, freq=f, hip_amp=h, knee_amp=k, kp=kp, kd=kd, record_qpos=True)
+        r = crawl_gait_rollout(gene, steps=n, freq=f, hip_amp=h, knee_amp=k, kp=kp, kd=kd, record_qpos=True,
+                               as_shipped=as_shipped)
         return {"freq": f, "hip_amp": h, "knee_amp": k, "kp": kp, "kd": kd,
                 "forward": round(float(r.get("forward", 0.0)), 3),
                 "upright_frac": round(float(r.get("upright_frac", 0.0)), 3),
@@ -1388,6 +1395,19 @@ _FOOT_CLEARANCE_M = 0.02
 #: The level a foot stands at: this percentile of its own lowest-point height over the rollout, never above the
 #: floor. See :class:`_FootClearance` for why it is not simply the floor.
 _STANCE_PERCENTILE = 5.0
+#: A foot is LOADED while the floor pushes on it with at least this share of the body's weight. It is the bar the
+#: 2026-12-08 contact audit used, so the skid it measured and the skid this module measures are the same quantity.
+_LOADED_WEIGHT_FRAC = 0.005
+#: Below this much travel a skid share is not a number worth reporting (it divides by the travel).
+_SKID_MIN_TRAVEL_M = 0.05
+#: The skid is sampled every this many seconds of physics (every 4th step at the 2 ms step), not every step: it
+#: is an integral over stances that last 0.1 to 0.5 s, and sampling every step cost a crawl rollout half again its
+#: run time. See :meth:`_FootClearance.note_skid` for the agreement measured at this rate.
+_SKID_SAMPLE_S = 0.008
+#: A spell in which the floor carries none of the body counts as a FLIGHT once it lasts this long. A shorter gap is
+#: contact chatter at a touchdown, not the body in the air. 20 ms is the bar the 2026-12-08 contact audit used for
+#: one foot's flights. See :meth:`_FootClearance.timing_disclosure`.
+_MIN_FLIGHT_S = 0.02
 
 
 def _lowest_point_plan(model, idx):
@@ -1480,11 +1500,17 @@ class _FootClearance:
         rollouts in which every leg genuinely steps.
     A foot is DOWN while it is within ``_FOOT_CLEARANCE_M`` of that level.
 
-    WHAT IT DOES NOT MEASURE IS PROGRESS. A foot that clears 2 cm and comes back down where it took off has
-    stepped by this measure. The same ground truth found gaits the product's search calls credible whose feet hop
-    while the body slides forward on them (the native Go2 at the point its seed-101 search found: every leg's
-    flights carry its foot backwards), and no clearance threshold tried, 0.5 to 4 cm or 2.5 to 10% of leg length,
-    separates those from walks. See ``gait_quality._MIN_SUPPORT``.
+    WHAT CLEARANCE DOES NOT MEASURE IS PROGRESS. A foot that clears 2 cm and comes back down where it took off has
+    stepped by this measure. The same ground truth found gaits the product's search called credible whose feet
+    hopped while the body slid forward on them (the native Go2 at the point its seed-101 search found: every leg's
+    flights carried its foot backwards), and no clearance threshold tried, 0.5 to 4 cm or 2.5 to 10% of leg
+    length, separated those from walks. Those were measured before the crawl's swing stopped pressing the foot down
+    (51c2e9a) and did not reproduce when re-measured on 2026-12-08. See ``gait_quality._MIN_SUPPORT``.
+
+    SO THE SKID IS MEASURED DIRECTLY (:meth:`note_skid`): how far each foot's own material slides along the floor
+    while the floor carries it, as a share of the body's travel. A planted foot rolls or pivots about its contact
+    and its material there does not move; a skating one moves. ``gait_quality.classify`` refuses a walk on it
+    (``_MAX_FOOT_SKID``), because the 2026-12-08 re-measurement found new skaters that every other gate passes.
 
     A body with no legs in the map keeps one foot per floor-touching geom within 5 cm of its lowest point, which
     is the old rule's shape on the new measurement."""
@@ -1536,6 +1562,32 @@ class _FootClearance:
         rest = float(self.heights(data).min()) if self.n else 0.0
         under = [float(data.geom_xpos[p][2]) for p in planes if float(data.geom_xpos[p][2]) <= rest + 0.05]
         self.floor = max(under) if under else None
+        # FOR THE SKID (see note_skid): which foot each floor-touching geom belongs to, which geoms are the floor,
+        # and the force a foot must carry to count as loaded.
+        self._leg_of = np.full(n, -1, dtype=int)
+        for li, gs in enumerate(groups):
+            self._leg_of[np.asarray(gs, dtype=int)] = li
+        self._is_floor = np.zeros(n, dtype=bool)
+        self._is_floor[np.asarray(planes, dtype=int)] = True
+        self._geom_body = np.asarray(model.geom_bodyid, dtype=int)
+        self._root = np.asarray(model.body_rootid, dtype=int)
+        _g = float(np.linalg.norm(model.opt.gravity)) or 9.81
+        self._loaded_n = _LOADED_WEIGHT_FRAC * float(np.sum(model.body_mass)) * _g
+        self._trunk_xy: list = []                            # per sample, where the trunk is after its step
+        self._skid_at: list = []                             # (sample index, per-foot skid velocity) while loaded
+        self._dt = None                                      # the physics time one sample stands for
+        self._every = None                                   # physics steps per sample
+        self._tick = 0
+        self._f6 = np.zeros(6)
+        # FOR THE GAIT'S TIMING (see timing_disclosure): which geoms are the robot's (the trees its feet hang
+        # from), so a scene object resting on the floor is never read as the body standing on it.
+        roots = sorted({int(self._root[self._geom_body[int(g)]]) for gs in groups for g in gs})
+        self._is_robot = np.isin(self._root[self._geom_body], roots)
+        self._z: list = []                                   # per sample, the trunk's height after its step
+        self._on_n = np.zeros(self.n)                        # per foot, samples in which the floor carried it
+        self._air_n = 0                                      # samples inside flights (see _MIN_FLIGHT_S)
+        self._flights = 0
+        self._spell = 0                                      # samples in the airborne spell now open
 
     def heights(self, data):
         """Per foot, the world z of its lowest point now."""
@@ -1562,6 +1614,184 @@ class _FootClearance:
         down = h < self.levels(h) + _FOOT_CLEARANCE_M
         n_down = down[1:].sum(axis=1)
         return int(np.sum(down[:-1] & ~down[1:])), int(np.sum((n_down > 0) & (n_down < h.shape[1])))
+
+    def begin_skid(self) -> None:
+        """Start a new rollout's skid record. One instance can serve several rollouts (the crawl runs its four
+        direction/frequency probes and then the walk through the same one), and a skid is a property of ONE
+        rollout: measured, leaving the probes in read the long-legged quad's fitted crawl at 0.67 to 0.91 of its
+        travel against 1.14 to 1.28 for the walk alone."""
+        self._trunk_xy = []
+        self._skid_at = []
+        self._tick = 0
+        self._every = None
+        self._z = []
+        self._on_n = self._on_n * 0.0
+        self._air_n = self._flights = self._spell = 0
+
+    def note_skid(self, data, dt: float, x: float, y: float, z: float | None = None) -> None:
+        """Note one physics step for the SKID: where the trunk is after it (``x``, ``y``), and for each foot the
+        floor loads, the velocity of the foot's own material at its floor contacts (force-weighted, tangent to the
+        floor). Call :meth:`begin_skid` before the rollout's first step and this right after every ``mj_step``;
+        :meth:`skid_disclosure` reads the result.
+
+        The material velocity, not the motion of the lowest point. On a flat foot rocking from heel to toe the
+        lowest point jumps the length of the foot while no material slides, and the 2026-12-08 audit read exactly
+        that as skating until it switched to the contact's own velocity.
+
+        The velocity AFTER the step's contact solve. After ``mj_step`` the contacts, their forces and the kinematics
+        describe the state the step started from, ``qvel`` the state it ended in, and ``cvel`` still the start.
+        The start-of-step velocity is the foot's speed before friction acted on it, so part of every touchdown's
+        landing speed reads as a slide: measured on six fitted crawls, it reads 14 to 31% more skid than the solved
+        velocity, enough to carry the crab's dragged pair from 0.46 of its travel to 0.53, over the verdict's bar.
+        So ``cvel`` is recomputed from the solved ``qvel`` on the step's own kinematics (that is the contact
+        Jacobian times the solved ``qvel``, which is what the audit integrated) and put back afterwards.
+
+        SAMPLED every ``_SKID_SAMPLE_S``. Against the audit's every-step integral on the 42 points the product fit
+        adopted on the corpus bodies (212 feet): per-foot difference median 0.002 of the travel, p90 0.009, worst
+        0.08. MEASUREMENT ONLY: ``qpos``, ``qvel``, controls and warm start are never touched, and ``mj_step``
+        recomputes every derived quantity before it reads one; the same 42 rollouts run with and without it report
+        the same travel, cadence and support to the last digit, and ``tests/test_foot_skid.py`` pins the trace.
+
+        The same samples feed the gait's TIMING (``z``, the trunk's height, is optional and only feeds
+        ``stand_height_m``): which feet the floor carries, and whether it carries any of the body at all. See
+        :meth:`timing_disclosure`."""
+        tick = self._tick
+        self._tick = tick + 1
+        every = self._every
+        if every is None:
+            every = self._every = max(1, round(_SKID_SAMPLE_S / float(dt)))
+            self._dt = float(dt) * every
+        if tick % every:
+            return
+        import mujoco
+        import numpy as np
+        self._trunk_xy.append((float(x), float(y)))
+        if z is not None:
+            self._z.append(float(z))
+        if not self.n:
+            return
+        nc = int(data.ncon)
+        if not nc:
+            self._note_air(True)
+            return
+        con = data.contact
+        g1, g2 = con.geom1, con.geom2
+        f1, f2 = self._is_floor[g1], self._is_floor[g2]
+        foot_geom = np.where(f1, g2, g1)
+        # EVERY contact between the robot and the floor, feet or not: a body resting on its belly is not in the air.
+        touch = np.flatnonzero((f1 != f2) & self._is_robot[foot_geom])
+        m, f6 = self._model, self._f6
+        fn_all = np.empty(touch.size)
+        for j in range(touch.size):
+            mujoco.mj_contactForce(m, data, int(touch[j]), f6)
+            fn_all[j] = f6[0]
+        self._note_air(float(fn_all.sum()) <= self._loaded_n)
+        leg = self._leg_of[foot_geom]
+        on_leg = leg[touch] >= 0                             # every foot geom is the robot's, so this is exactly
+        sel = touch[on_leg]                                  # the set (and order) the skid always read
+        if not sel.size:
+            return
+        fn = fn_all[on_leg]
+        lg = leg[sel]
+        F = np.bincount(lg, weights=fn, minlength=self.n)
+        on = F > self._loaded_n
+        self._on_n += on
+        if not on.any():
+            return
+        saved_cvel, saved_cdof_dot = data.cvel.copy(), data.cdof_dot.copy()
+        mujoco.mj_comVel(m, data)
+        b = self._geom_body[foot_geom[sel]]
+        cv = data.cvel[b]                                    # [angular; linear] at the tree's COM, world axes
+        data.cvel[:] = saved_cvel
+        data.cdof_dot[:] = saved_cdof_dot
+        r = con.pos[sel] - data.subtree_com[self._root[b]]
+        vx = cv[:, 3] + cv[:, 1] * r[:, 2] - cv[:, 2] * r[:, 1]
+        vy = cv[:, 4] + cv[:, 2] * r[:, 0] - cv[:, 0] * r[:, 2]
+        vz = cv[:, 5] + cv[:, 0] * r[:, 1] - cv[:, 1] * r[:, 0]
+        nrm = con.frame[sel, :3]
+        vn = vx * nrm[:, 0] + vy * nrm[:, 1] + vz * nrm[:, 2]
+        v = np.zeros((self.n, 2))
+        v[:, 0] = np.bincount(lg, weights=fn * (vx - vn * nrm[:, 0]), minlength=self.n)
+        v[:, 1] = np.bincount(lg, weights=fn * (vy - vn * nrm[:, 1]), minlength=self.n)
+        v[on] /= F[on, None]
+        v[~on] = 0.0
+        self._skid_at.append((len(self._trunk_xy) - 1, v))
+
+    def skid_disclosure(self) -> dict:
+        """``{"foot_skid": [...], "foot_skid_max": s}``: per foot, how far its material slid ALONG the body's
+        travel while the floor carried it, as a share of that travel (+ = dragged forward, - = pushed back), and
+        the largest of them by size. ``{}`` for a body that did not travel.
+
+        ALONG THE TRAVEL AT EACH MOMENT: each step's skid is projected on the direction the trunk is moving then
+        (its displacement over the half second around that step), and so is each step of travel. A body that
+        wanders is not charged with slides across a heading it no longer holds: measured on the wolf's fitted
+        crawl, whose path is 2.5 m for 1.8 m net, projecting the whole run onto the net direction reads its front
+        feet at 0.23 and 0.19 of the travel against 0.06 and 0.07 moment by moment. This is the audit's own
+        projection, so its thresholds carry over unchanged."""
+        import numpy as np
+        T = len(self._trunk_xy)
+        if T < 2 or not self.n or self._dt is None:
+            return {}
+        P = np.asarray(self._trunk_xy, dtype=float)
+        net = P[-1] - P[0]
+        nn = float(np.linalg.norm(net))
+        fallback = net / nn if nn > 1e-9 else np.array([1.0, 0.0])
+        w = max(1, round(0.25 / self._dt))
+        ix = np.arange(T)
+        D = P[np.clip(ix + w, 0, T - 1)] - P[np.clip(ix - w, 0, T - 1)]
+        nD = np.linalg.norm(D, axis=1, keepdims=True)
+        D = np.where(nD > 1e-9, D / np.maximum(nD, 1e-12), fallback)
+        travel = float(np.sum((P[1:] - P[:-1]) * D[:-1]))
+        if travel < _SKID_MIN_TRAVEL_M:
+            return {}
+        if self._skid_at:
+            at = np.fromiter((t for t, _ in self._skid_at), dtype=int, count=len(self._skid_at))
+            V = np.stack([v for _, v in self._skid_at])      # (loaded steps, feet, 2)
+            slid = np.einsum("tfk,tk->f", V, D[at])
+        else:
+            slid = np.zeros(self.n)
+        s = slid * self._dt / travel
+        return {"foot_skid": [round(float(x), 3) for x in s], "foot_skid_max": round(float(np.max(np.abs(s))), 3)}
+
+    def _note_air(self, air: bool) -> None:
+        if air:
+            self._spell += 1
+            return
+        self._close_spell()
+
+    def _close_spell(self) -> None:
+        if self._spell and self._spell * self._dt >= _MIN_FLIGHT_S - 1e-9:
+            self._flights += 1
+            self._air_n += self._spell
+        self._spell = 0
+
+    def timing_disclosure(self) -> dict:
+        """THE GAIT'S TIMING, from the floor's contact forces: what tells a walk from a run, which travel, cadence
+        and the skid cannot. ``{}`` before two samples, or for a body with no feet.
+
+        * ``foot_duty``: per foot, the share of the rollout the floor carried it (loaded as for the skid), and
+          ``duty_mean`` their mean. A walk keeps each foot down for more than half its stride, a run for less.
+        * ``airborne_frac``: the share of the rollout spent in FLIGHT, spells of at least ``_MIN_FLIGHT_S`` in
+          which the floor carried none of the body (feet, trunk or anything else of the robot's), and
+          ``flights_per_s``: how many such spells began per second. A run leaves the ground every stride; one
+          jump, or a fall off a ledge, does not make a gait.
+        * ``stand_height_m``: the trunk's median height above the floor, when the caller passed it. With the
+          rollout's ``speed`` it gives the Froude number ``speed^2 / (g * stand_height_m)``, the speed measure
+          that puts a mouse and a horse on one scale (animals change from walking to running near 0.5).
+
+        MEASUREMENT ONLY, read off the samples the skid already takes, so it changes no trajectory."""
+        import numpy as np
+        S = len(self._trunk_xy)
+        if S < 2 or not self.n or self._dt is None:
+            return {}
+        self._close_spell()                                  # a flight still open at the end counts if long enough
+        duty = self._on_n / S
+        out = {"foot_duty": [round(float(x), 3) for x in duty], "duty_mean": round(float(np.mean(duty)), 3),
+               "airborne_frac": round(self._air_n / S, 3),
+               "flights_per_s": round(self._flights / (S * self._dt), 2)}
+        if self._z and self.floor is not None:
+            out["stand_height_m"] = round(float(np.median(self._z)) - float(self.floor), 3)
+        return out
 
 
 class _Inversion:
@@ -1625,7 +1855,9 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
                        kd: float | None = None, record_qpos: bool = False, frame_every: int = 5,
                        turn_bias: float = 0.0, steer_fn=None, return_control_plan: bool = False,
                        record_ctrl: bool = False, per_joint_gains: bool | str = False,
-                       live_duty: bool = False) -> dict:
+                       live_duty: bool = False, as_shipped: bool = False,
+                       control_hz: float | None = None,
+                       phase_lags: tuple[float, float] | None = None) -> dict:
     """STATICALLY-STABLE CRAWL gait for a WIDE-stance quadruped (open-loop, NO policy). Lifts ONE leg at a time
     (the 4 legs at quarter-cycle phases with a LOW-DUTY knee pulse) so 3 feet are ALWAYS planted -> the CoM stays
     inside the support triangle -> it CANNOT roll over. On a FANNED wide-stance body
@@ -1635,9 +1867,9 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
     stance: narrow feet make a thin support triangle that tips even under a crawl (see
     [[walking-breakthrough-abduction]]). Hip strides fore-aft (world-y); knee lifts; abduction (world-x) held.
 
-    TWO OPT-IN CONTROLLER CHANGES, both DEFAULT-OFF and byte-identical to the shipped gait when off. This
+    OPT-IN CONTROLLER CHANGES, all DEFAULT-OFF and byte-identical to the shipped gait when off. This
     function produces every credible walk the product has, and the bodies are co-tuned with its operating point
-    ([[body-and-gait-are-co-tuned]]), so neither may become the default without its own measured before/after.
+    ([[body-and-gait-are-co-tuned]]), so none may become the default without its own measured before/after.
 
     ``per_joint_gains`` — give each actuated DOF its OWN stiffness instead of one scalar ``kp`` for all of them.
       Today a joint carrying a head and a joint carrying a whole leg get identical gains; measured on the
@@ -1669,6 +1901,29 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
     ``live_duty`` — make the ``duty`` argument actually reach the controller (see the note at the parameter
       defaults below: it is INERT today). ON, ``duty`` replaces the structurally-derived swing fraction. The
       >=10-leg stability cap still applies afterwards as a ``min``, so a centipede's duty is still bounded.
+
+    ``phase_lags``: make the legs' relative timing a parameter instead of the fixed wave. ``(a, b)``: a leg
+      runs ``a`` of a cycle behind the leg station behind it and ``b`` behind its partner on the other side. The
+      wave is ``(1 - beta, 0.5)``, so a quadruped's crawl is ``(0.25, 0.5)``, byte-identical to ``None``; a trot
+      is ``(0.5, 0.5)``, a pace ``(0, 0.5)``, a bound ``(0.5, 0)``, a pronk ``(0, 0)``, and a hexapod's tripod is
+      ``(0.5, 0.5)``. Replaces the >=10-leg even spread as well. The crawl lifts one quadruped foot at a time, so
+      under it a quadruped can leave the ground only by bouncing; a run or a hop needs other timing. The plan
+      already carries each leg's phase, so ``as_shipped`` and the export run any pattern unchanged.
+
+    ``as_shipped``: run THE CONTROLLER A PACKAGE SHIPS instead of this function's own target law. Off (the
+      default), targets are recomputed every physics step and never clamped. On, every rollout here (the
+      direction/frequency probe included) executes the exported ``GaitController`` source
+      (``gene_build._CRAWL_CONTROLLER_SOURCE``) on the plan it would freeze, samples it every
+      ``round(1 / (control_hz * dt))`` physics steps (``control_hz`` defaults to the export rate) and holds the
+      target between samples, exactly as ``gene_build._run_exported_controller`` does. So the plan this returns
+      is the program the export would ship, already measured the way the export measures it. No steering input:
+      the shipped controller has none.
+      MEASURED 2026-12-08 on 25 composed bodies at their own operating points (1200 steps): 22 are CREDIBLE WALK
+      under the default law and 8 as shipped. Two differences account for all of it. The shipped controller
+      clamps targets to the joint range, and about 5% of crawl targets (16% on the spider) ask a joint to go up
+      to 1 rad past it: the default law's PD presses the joint into its stop there, the clamped program lets it
+      go soft (unclamped, the export gets 11). And the export samples at 50 Hz: unclamped it gets 13 at 100 Hz
+      and 22 at 500 Hz, where it reproduces the default law to the millimetre.
 
     TWO RESULT KEYS APPEAR ONLY WHEN THE BODY EARNS THEM, and both are disclosures of a decision this function
     used to take silently:
@@ -1803,6 +2058,10 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
         knee_amp = min(knee_amp, 0.35)                        # low knee lift so few feet leave the ground
         kp = max(kp, 160.0); kd = max(kd, 7.0)                # STIFF stance legs hold the long body up (soft kp=32
         #                                                       let it sink; measured kp~160 keeps height_ratio >0.6)
+    if phase_lags is not None:                                # opt-in leg timing (see the docstring): the same
+        _lag_x, _lag_side = (float(v) for v in phase_lags)    # formula as the wave above with its lags replaced
+        ph_fwd = {i: (seg_of[i] * _lag_x + _lag_side * is_right[i]) % 1.0 for i in hip_k}
+        ph_rev = {i: ((max_seg - seg_of[i]) * _lag_x + _lag_side * is_right[i]) % 1.0 for i in hip_k}
     # PER-JOINT PD GAINS (opt-in; see the docstring). The DEFAULT branch builds a flat list of the SAME python
     # float the loop used to close over, so the arithmetic in `_run` is unchanged term for term and the shipped
     # gait is byte-identical. Built HERE, after the many-leg block, so the >=10-leg stiffness floor applies to
@@ -1825,6 +2084,41 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
             _kpv = np.maximum(_kpv, 160.0); _kdv = np.maximum(_kdv, 7.0)
         kp_of = [float(v) for v in _kpv]; kd_of = [float(v) for v in _kdv]
     dt = float(model.opt.timestep)
+    # THE JOINT RANGE THE CONTROL PLAN RECORDS, built once so the plan and the optional target clamp read the same
+    # numbers: the model's range for a limited joint, +-pi otherwise.
+    _jlim = []
+    for u in act_u:
+        _jid = int(model.actuator_trnid[int(u), 0])
+        _jlim.append([float(model.jnt_range[_jid][0]), float(model.jnt_range[_jid][1])]
+                     if bool(model.jnt_limited[_jid]) else [-3.14159265, 3.14159265])
+    _jnames = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, int(model.actuator_trnid[int(u), 0]))
+               or f"joint_{int(model.actuator_trnid[int(u), 0])}" for u in act_u]
+    _Shipped = None
+    _dec = 1                                                  # the default law recomputes every physics step
+    if as_shipped:
+        if steer_fn is not None or turn_bias:
+            raise ValueError("as_shipped runs the exported crawl controller, which has no steering input")
+        from virturoid.services.gene_build import (
+            _CRAWL_CONTROLLER_SOURCE,
+            _EXPORT_CONTROL_HZ,
+        )
+        _ns: dict = {}
+        exec(compile(_CRAWL_CONTROLLER_SOURCE, "<exported software/gait_controller.py>", "exec"), _ns)  # noqa: S102
+        _Shipped = _ns["GaitController"]
+        _hz = float(_EXPORT_CONTROL_HZ if control_hz is None else control_hz)
+        _dec = max(1, round(1.0 / (max(1e-6, _hz) * dt)))
+    elif control_hz is not None:
+        raise ValueError("control_hz applies only with as_shipped=True")
+
+    def _plan_core(ph_of: dict, freq_: float) -> dict:
+        # The parameters the exported GaitController is built from: the plan below and the as_shipped rollout
+        # read this one dict, so the program that ships and the program that was measured cannot differ.
+        return {"joint_names": list(_jnames), "default_pose": [float(v) for v in q_def],
+                "position_limits": [list(lim) for lim in _jlim], "frequency_hz": float(freq_),
+                "hip_amp": float(hip_amp), "knee_amp": float(knee_amp), "lift_duty": float(lift_duty),
+                "legs": [{"hip_index": int(hip_k[key]), "knee_index": int(knee_k[key]),
+                          "phase": float(ph_of[key]), "hip_sign": float(hip_sign[key]),
+                          "lift_sign": float(lift_sign[key])} for key in sorted(hip_k)]}
     # FEET, AS FOOT CLEARANCE: one per leg, its lowest point, measured from where it stands (see _FootClearance).
     # Measurement only: nothing here reaches the controller, so every trajectory is byte-identical to before.
     feet = _FootClearance(model, data, legs_list, act_u)
@@ -1838,7 +2132,8 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
         d = mujoco.MjData(model); _reset_to_rest(model, d); mujoco.mj_forward(model, d)
         ctrl_rows = [] if rec_ctrl else None                  # v7-F3: the applied ctrl bytes, for parity replay
         _qref, _z0 = q_def, z0
-        if len(hip_k) >= 10:                                   # MANY-LEG: settle to the NATURAL stance pose and
+        # Never as shipped: the exported program starts from the rest pose with no settle, so neither may this.
+        if len(hip_k) >= 10 and _Shipped is None:              # MANY-LEG: settle to the NATURAL stance pose and
             for _ in range(150):                              # hold/measure from THAT (the baked q_def let a long
                 mujoco.mj_step(model, d)                       # 14-leg body sink to hr 0.49; settling holds hr >0.6)
             _qref = np.array([float(d.qpos[qadr[k]]) for k in range(graph.n_tokens)])
@@ -1855,31 +2150,40 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
         frames = [] if record else None
         foot_h = np.empty((nsteps + 1, feet.n))                # row 0 = the state the first step starts from
         foot_h[0] = feet.heights(d)
+        feet.begin_skid()                                      # one rollout's skid (probes share `feet`)
         up_steps = 0
         inv = _Inversion()                                     # did it go upside down (measurement only)
+        ship = _Shipped(_plan_core(ph_of, freq_)) if _Shipped is not None else None
         for t in range(nsteps):
-            ph = freq_ * t * dt; tgt = _qref.copy()
-            # closed-loop steering: a follower's steer_fn reads the live pose and returns the turn_bias that
-            # points the body at its next waypoint (heading control). None -> the static turn_bias.
-            tb = (float(steer_fn_(float(d.qpos[bq]), float(d.qpos[bq + 1]), _yaw_of(d)))
-                  if steer_fn_ is not None else turn_bias_)
-            for key in hip_k:
-                u = (ph + ph_of[key]) % 1.0                   # phase in [0,1): swing then stance
-                # EXPLICIT swing/stance step (physically-correct propulsion, ANY body): SWING lifts the foot +
-                # swings the hip forward (smooth cosine, no jerk); STANCE plants it + pushes the hip back ->
-                # the body advances. hip_sign aligns "forward" per leg. If the body still nets BACKWARD (its
-                # contact dynamics differ), the probe runs the whole CYCLE backward (dir_sign=-1) -> the clean
-                # time-reversal that reverses travel; we then REPORT the honest signed displacement (no abs).
-                if u < lift_duty:
-                    lift = 0.5 * (1 - np.cos(2 * np.pi * u / lift_duty)); s = -np.cos(np.pi * u / lift_duty)
-                else:
-                    lift = 0.0; s = np.cos(np.pi * (u - lift_duty) / max(1e-3, 1.0 - lift_duty))
-                tgt[knee_k[key]] = _qref[knee_k[key]] + knee_amp * lift_sign[key] * lift
-                # DIFFERENTIAL-STRIDE STEERING (like a diff-drive rover, but with legs): amplify the LEFT legs'
-                # stride and shrink the RIGHT (or vice-versa) so one side pushes harder -> the body YAWS. turn_bias
-                # 0 = straight; the follower sets it from the heading error to steer along a path.
-                amp_key = hip_amp * (1.0 + tb * (1.0 - 2.0 * is_right[key]))
-                tgt[hip_k[key]] = _qref[hip_k[key]] + amp_key * hip_sign[key] * s
+            if ship is not None:                               # AS SHIPPED: the exported controller, at its rate
+                if t % _dec == 0:
+                    _out = ship.infer(t * dt)
+                    tgt = np.empty(graph.n_tokens)
+                    for k, n in enumerate(_jnames):
+                        tgt[k] = float(_out[n])
+            else:
+                ph = freq_ * t * dt; tgt = _qref.copy()
+                # closed-loop steering: a follower's steer_fn reads the live pose and returns the turn_bias that
+                # points the body at its next waypoint (heading control). None -> the static turn_bias.
+                tb = (float(steer_fn_(float(d.qpos[bq]), float(d.qpos[bq + 1]), _yaw_of(d)))
+                      if steer_fn_ is not None else turn_bias_)
+                for key in hip_k:
+                    u = (ph + ph_of[key]) % 1.0                   # phase in [0,1): swing then stance
+                    # EXPLICIT swing/stance step (physically-correct propulsion, ANY body): SWING lifts the foot +
+                    # swings the hip forward (smooth cosine, no jerk); STANCE plants it + pushes the hip back ->
+                    # the body advances. hip_sign aligns "forward" per leg. If the body still nets BACKWARD (its
+                    # contact dynamics differ), the probe runs the whole CYCLE backward (dir_sign=-1) -> the clean
+                    # time-reversal that reverses travel; we then REPORT the honest signed displacement (no abs).
+                    if u < lift_duty:
+                        lift = 0.5 * (1 - np.cos(2 * np.pi * u / lift_duty)); s = -np.cos(np.pi * u / lift_duty)
+                    else:
+                        lift = 0.0; s = np.cos(np.pi * (u - lift_duty) / max(1e-3, 1.0 - lift_duty))
+                    tgt[knee_k[key]] = _qref[knee_k[key]] + knee_amp * lift_sign[key] * lift
+                    # DIFFERENTIAL-STRIDE STEERING (like a diff-drive rover, but with legs): amplify the LEFT legs'
+                    # stride and shrink the RIGHT (or vice-versa) so one side pushes harder -> the body YAWS.
+                    # turn_bias 0 = straight; the follower sets it from the heading error to steer along a path.
+                    amp_key = hip_amp * (1.0 + tb * (1.0 - 2.0 * is_right[key]))
+                    tgt[hip_k[key]] = _qref[hip_k[key]] + amp_key * hip_sign[key] * s
             for k in range(graph.n_tokens):
                 qv = float(d.qvel[vadr[k]])
                 tau = kp_of[k] * (tgt[k] - float(d.qpos[qadr[k]])) - kd_of[k] * qv
@@ -1889,6 +2193,7 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
             mujoco.mj_step(model, d)
             if not np.all(np.isfinite(d.qpos)):
                 alive = t; break
+            feet.note_skid(d, dt, d.qpos[bq], d.qpos[bq + 1], d.qpos[bq + 2])  # skid + timing (measurement)
             if record and t % frame_every == 0:
                 frames.append(d.qpos.copy())
             _x = float(d.qpos[bq]); _y = float(d.qpos[bq + 1])
@@ -1943,6 +2248,8 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
                # recorded (task #267). `alive` is NOT a substitute: it equals `steps` for every survivor.
                "steps": int(nsteps), "frame_every": int(frame_every) if record else 0}
         res.update(inv.disclose(alive, _by_height))           # {} unless it went upside down: then when / how long
+        res.update(feet.skid_disclosure())                    # {} unless it travelled
+        res.update(feet.timing_disclosure())                  # duty, flights: walk or run
         if _gain_mode:                                        # disclosure, only when the opt-in flag is on, so
             res["gain_mode"] = _gain_mode                     # the default result dict is unchanged key for key
             res["kp_span"] = [round(min(kp_of), 3), round(max(kp_of), 3)]
@@ -2018,12 +2325,7 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
         # Freeze the measured direction/frequency probe and the structural leg
         # map.  Deployment must never repeat a physics probe: this plan is the
         # exact open-loop target law the rollout just evaluated.
-        joint_names, limits = [], []
-        for u in act_u:
-            jid = int(model.actuator_trnid[int(u), 0])
-            joint_names.append(mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, jid) or f"joint_{jid}")
-            limits.append([float(model.jnt_range[jid][0]), float(model.jnt_range[jid][1])]
-                          if bool(model.jnt_limited[jid]) else [-3.14159265, 3.14159265])
+        core = _plan_core(best_phd, best_fq)
         # The many-leg gait derives its reference pose after a dynamic settle;
         # that cannot truthfully be reproduced by a stateless target program.
         # Do not export it as though it could.  The caller can fall back to the
@@ -2039,38 +2341,63 @@ def crawl_gait_rollout(gene, *, steps: int = 1500, freq: float | None = None, hi
                        ("per-joint PD gains are not representable in a scalar-kp target program" if _gain_mode
                         else "crawl requires a dynamic settled reference pose or has no leg map")),
             "policy_type": "crawl_wave_gait",
-            "joint_names": joint_names,
-            "default_pose": [float(v) for v in q_def],
-            "position_limits": limits,
-            "frequency_hz": float(best_fq),
-            "hip_amp": float(hip_amp),
-            "knee_amp": float(knee_amp),
-            "lift_duty": float(lift_duty),
+            "joint_names": core["joint_names"],
+            "default_pose": core["default_pose"],
+            "position_limits": core["position_limits"],
+            "frequency_hz": core["frequency_hz"],
+            "hip_amp": core["hip_amp"],
+            "knee_amp": core["knee_amp"],
+            "lift_duty": core["lift_duty"],
             "kp": float(kp),
             "kd": float(kd),
-            "legs": [{"hip_index": int(hip_k[key]), "knee_index": int(knee_k[key]),
-                      "phase": float(best_phd[key]), "hip_sign": float(hip_sign[key]),
-                      "lift_sign": float(lift_sign[key])}
-                     for key in sorted(hip_k)],
+            "legs": core["legs"],
         }
         if _gain_mode:
             out["control_plan"].update({"gain_mode": _gain_mode,
                                         "kp_per_joint": [round(v, 4) for v in kp_of],
                                         "kd_per_joint": [round(v, 4) for v in kd_of]})
+    if as_shipped:
+        # SAY WHICH LAW RAN, only when it is not the default, so the default dict is unchanged key for key.
+        law = {"as_shipped": True, "control_hz": round(1.0 / (_dec * dt), 6), "hold_steps": int(_dec)}
+        out["target_law"] = law
+        if "control_plan" in out:
+            out["control_plan"]["tuned_law"] = dict(law)
     return out
 
 
-def extract_crawl_gait_params(gene, *, tune_steps: int = 500, verify_steps: int = 1200) -> dict | None:
+def extract_crawl_gait_params(gene, *, tune_steps: int = 500, verify_steps: int | None = None) -> dict | None:
     """Freeze a credible crawl gait into standalone target-controller data.
 
-    This is the export counterpart to :func:`crawl_gait_rollout`: tune/select
-    once in MuJoCo, retain the actual selected wave direction and structural
-    token map, and return it only when the same controller clears the shared
-    credibility gate.  A non-credible crawl is intentionally not exported.
+    The export counterpart to :func:`crawl_gait_rollout`: select once in MuJoCo, keep the selected wave direction
+    and structural token map, and return the plan only when THE CONTROLLER THAT SHIPS clears the shared
+    credibility gate. A non-credible crawl is intentionally not exported.
+
+    WHAT IS TUNED AND VERIFIED IS THE SHIPPED CONTROLLER. Every rollout here runs ``as_shipped`` (the exported
+    ``GaitController`` source, clamped to the joint range, sampled at the export rate), and the verdict quoted is
+    ``gene_build._run_exported_controller`` on the plan itself, with its qpos trace. It used to be the default
+    crawl law, run without a trace. MEASURED 2026-12-08 on 25 composed bodies at their own operating points: that
+    law called 22 of them a CREDIBLE WALK and the program that shipped walked 8, because the default law lets
+    targets run up to 1 rad past a joint's range (about 5% of them) and recomputes them every physics step,
+    while the shipped controller clamps and samples at 50 Hz. And without the trace the level gate never ran: 3
+    of the 25 plans were LURCHES, with pitch or roll above 20 degrees sustained, labelled ``verified_walk``.
+
+    The export-time tune does not overwrite ``metadata['gait_params']``: the body's own operating point is
+    what the rest of the product measures it at, and an export should not move it. The program records the point
+    it was frozen from in ``operating_point``.
+
+    ``verify_steps`` defaults to the horizon a walk is judged at (``gait_flywheel._SETTLE_STEPS``), not the
+    2.4 s this used to verify at. MEASURED 2026-12-08 on the 32 corpus bodies: 3 of the 10 crawl plans that
+    verified at 1200 steps reared over backwards between 3.2 and 5.4 s. The plan itself comes from the crawl's
+    direction/frequency probe, whose 350-step arms do not depend on how long the rollout that carries them runs,
+    so that rollout stays short.
     """
     import math
 
-    from virturoid.services.gait_quality import classify
+    from virturoid.services import gene_build as GB
+
+    if verify_steps is None:
+        from virturoid.services.gait_flywheel import _SETTLE_STEPS
+        verify_steps = _SETTLE_STEPS
 
     # THE BODY'S OWN OPERATING POINT FIRST. This used to run its own ``tune_crawl_gait`` grid at export time and
     # ignore the operating point the body carries, so a body fitted by create_robot or trained by a training door
@@ -2080,19 +2407,24 @@ def extract_crawl_gait_params(gene, *, tune_steps: int = 500, verify_steps: int 
     # MCP server on a composed quadruped that train_held had fitted to a 10.5 m CREDIBLE WALK: the export grid
     # found no credible crawl, so the package fell back to the trot starter, which crouched backwards (-0.254 m).
     # So the body's own point is frozen and checked here, and the grid runs only for a body that has none, or
-    # whose own point no longer walks (an amend can outdate it), where it remains an honest starting point.
+    # whose own point does not walk as shipped, where it remains an honest starting point.
     own = {k: float(v) for k, v in (((getattr(gene, "metadata", None) or {}).get("gait_params")) or {}).items()
            if k in ("freq", "hip_amp", "knee_amp", "kp", "kd") and isinstance(v, (int, float))
            and not isinstance(v, bool) and math.isfinite(float(v))}
     attempts = ([("held", own)] if own else []) + [("export_tune", None)]
     for source, params in attempts:
         if params is None:
-            tuned = tune_crawl_gait(gene, steps=tune_steps, cache=True)
-            params = {"freq": tuned["freq"], "hip_amp": tuned["hip_amp"], "knee_amp": tuned["knee_amp"]}
-        result = crawl_gait_rollout(gene, steps=verify_steps, return_control_plan=True, **params)
+            tuned = tune_crawl_gait(gene, steps=tune_steps, cache=False, as_shipped=True)
+            params = {k: float(tuned[k]) for k in ("freq", "hip_amp", "knee_amp", "kp", "kd")}
+        result = crawl_gait_rollout(gene, steps=1200, return_control_plan=True, as_shipped=True, **params)
         plan = result.get("control_plan") or {}
-        verdict = classify(result)
-        if plan.get("exportable") and verdict.startswith("CREDIBLE"):
+        if not plan.get("exportable"):
+            continue
+        # VERIFIED BY THE CODE THAT VERIFIES THE PACKAGE, on the plan as it will be written.
+        measured = GB._run_exported_controller(gene, {"control_frequency_hz": float(GB._EXPORT_CONTROL_HZ), **plan},
+                                               GB._CRAWL_CONTROLLER_SOURCE, steps=verify_steps)
+        verdict = str(measured["verdict"])
+        if verdict.startswith("CREDIBLE"):
             return {
                 **plan,
                 "verified_walk": True,
@@ -2104,10 +2436,10 @@ def extract_crawl_gait_params(gene, *, tune_steps: int = 500, verify_steps: int 
                 "operating_point": {"freq": float(params["freq"]), "hip_amp": float(params["hip_amp"]),
                                     "knee_amp": float(params["knee_amp"]), "kp": float(plan["kp"]),
                                     "kd": float(plan["kd"])},
-                "sim_forward_m": round(float(result.get("forward", 0.0)), 3),
+                "sim_forward_m": round(float(measured.get("forward", 0.0)), 3),
                 "sim_verdict": verdict,
-                "sim_cadence_hz": round(float(result.get("cadence", 0.0)), 3),
-                "sim_upright_frac": round(float(result.get("upright_frac", 0.0)), 3),
+                "sim_cadence_hz": round(float(measured.get("cadence", 0.0)), 3),
+                "sim_upright_frac": round(float(measured.get("upright_frac", 0.0)), 3),
             }
     return None
 

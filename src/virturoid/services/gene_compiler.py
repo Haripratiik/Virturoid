@@ -1394,9 +1394,11 @@ def _declared_inertial(gene: RobotGene, seg, pre=None) -> str | None:
 def _declared_contact(gene: RobotGene, seg) -> str | None:
     """The SOURCE link's contact model as collider attributes, or ``None`` to keep the compiler's own.
 
-    Only ``robot_import`` writes ``metadata['source_contacts']``. On an imported Go2 this is what made the twin
-    walk like the source: under one fixed controller the twin travelled 0.750 m with our contact defaults and
-    2.347 m with the feet the source declares, against 2.353 m for the source itself. Malformed rows fall back.
+    ``robot_import`` writes ``metadata['source_contacts']`` from the customer's file; the humanoid's opt-in
+    grippers (``humanoid_anatomy._FINGER_PAD``) declare their rubber fingertip pads the same way. On an imported
+    Go2 this is what made the twin walk like the source: under one fixed controller the twin travelled 0.750 m
+    with our contact defaults and 2.347 m with the feet the source declares, against 2.353 m for the source
+    itself. Malformed rows fall back.
     """
     meta = getattr(gene, "metadata", None)
     table = meta.get("source_contacts") if isinstance(meta, dict) else None

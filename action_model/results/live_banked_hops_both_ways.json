@@ -1,0 +1,819 @@
+{
+ "what": "the same banked hops, the trench crossed there and back (fixed plan)",
+ "episodes": [
+  {
+   "ep": "lc_hopa4_6131_s3",
+   "key": "hopa4@6131",
+   "seed": 3,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [90.4] s) of green box; ends 0.14 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopa4_6131_s3",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 83.42,
+     "t_sw": 1.08000000000132,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.76
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.22,
+     "deep_cm": 0.0,
+     "rise_cm": 12.9,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopa4_6131_s3",
+     "k": 1,
+     "skill": "hopa4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 116.32,
+     "t_sw": 1.08000000000132,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.76
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.208,
+     "deep_cm": 0.0,
+     "rise_cm": 12.3,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.181,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopa4_6131_s4",
+   "key": "hopa4@6131",
+   "seed": 4,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [95.6] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopa4_6131_s4",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 91.12,
+     "t_sw": 1.0200000000012466,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.7
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.204,
+     "deep_cm": 0.0,
+     "rise_cm": 10.8,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopa4_6131_s4",
+     "k": 1,
+     "skill": "hopa4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 119.82,
+     "t_sw": 1.040000000001271,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.72
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.18,
+     "deep_cm": 0.0,
+     "rise_cm": 10.9,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.149,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopa4_6154_s3",
+   "key": "hopa4@6154",
+   "seed": 3,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [98.7] s) of green box; ends 0.19 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopa4_6154_s3",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 90.12,
+     "t_sw": 1.3000000000015888,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.84
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.148,
+     "deep_cm": 0.0,
+     "rise_cm": 8.7,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopa4_6154_s3",
+     "k": 1,
+     "skill": "hopa4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 123.02,
+     "t_sw": 1.360000000001662,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.9
+     },
+     "done": true,
+     "sync": 0.296,
+     "flight": 0.004,
+     "deep_cm": 0.0,
+     "rise_cm": 5.7,
+     "hop": false,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.145,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopa4_6154_s4",
+   "key": "hopa4@6154",
+   "seed": 4,
+   "valid": true,
+   "ok": false,
+   "why": "visited green box in order (at [106.5] s) of green box; ends 3.78 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "refused 34/36 (2 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopa4_6154_s4",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 100.32,
+     "t_sw": 1.220000000001491,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 2.76
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.188,
+     "deep_cm": 0.0,
+     "rise_cm": 10.2,
+     "hop": true,
+     "way": "there"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.087,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopa4_6158_s3",
+   "key": "hopa4@6158",
+   "seed": 3,
+   "valid": true,
+   "ok": false,
+   "why": "visited nothing in order (at [] s) of green box; ends 2.77 m from the start point (needs <= 0.75)",
+   "fell": true,
+   "checks": [
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopa4_6158_s3",
+     "k": 0,
+     "skill": "hopa4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 87.82,
+     "t_sw": 1.2600000000015399,
+     "verdict": {
+      "ok": false,
+      "fell": true,
+      "why": "fell",
+      "x": 0.17
+     },
+     "done": false,
+     "sync": 0.428,
+     "flight": 0.004,
+     "deep_cm": 0.0,
+     "rise_cm": 6.5,
+     "hop": false,
+     "way": "there"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.011,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopa4_6158_s4",
+   "key": "hopa4@6158",
+   "seed": 4,
+   "valid": true,
+   "ok": false,
+   "why": "visited nothing in order (at [] s) of green box; ends 0.15 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "refused 32/36 (4 fell)"
+   ],
+   "jumps": [],
+   "no_burst": [],
+   "lag": 0.178,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc3_6131_s3",
+   "key": "hopc3@6131",
+   "seed": 3,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [90.6] s) of green box; ends 0.13 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc3_6131_s3",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 82.22,
+     "t_sw": 2.0200000000024687,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.7
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.1,
+     "deep_cm": 0.0,
+     "rise_cm": 4.5,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc3_6131_s3",
+     "k": 1,
+     "skill": "hopc3",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 113.82,
+     "t_sw": 2.0000000000024443,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.68
+     },
+     "done": true,
+     "sync": 0.012,
+     "flight": 0.1,
+     "deep_cm": 0.0,
+     "rise_cm": 4.6,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.303,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc3_6131_s4",
+   "key": "hopc3@6131",
+   "seed": 4,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [90.2] s) of green box; ends 0.15 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc3_6131_s4",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 81.12,
+     "t_sw": 1.9800000000024198,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.66
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.156,
+     "deep_cm": 0.0,
+     "rise_cm": 8.9,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc3_6131_s4",
+     "k": 1,
+     "skill": "hopc3",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 114.02,
+     "t_sw": 2.0000000000024443,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.68
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.092,
+     "deep_cm": 0.0,
+     "rise_cm": 3.7,
+     "hop": false,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.29,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc3_6158_s3",
+   "key": "hopc3@6158",
+   "seed": 3,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [99.2] s) of green box; ends 0.17 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc3_6158_s3",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 92.62,
+     "t_sw": 1.6200000000019799,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.36
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.124,
+     "deep_cm": 0.0,
+     "rise_cm": 6.9,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc3_6158_s3",
+     "k": 1,
+     "skill": "hopc3",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 122.82,
+     "t_sw": 1.6600000000020287,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.4
+     },
+     "done": true,
+     "sync": 0.032,
+     "flight": 0.112,
+     "deep_cm": 0.0,
+     "rise_cm": 7.1,
+     "hop": false,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.053,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc3_6158_s4",
+   "key": "hopc3@6158",
+   "seed": 4,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [90.2] s) of green box; ends 0.15 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc3_6158_s4",
+     "k": 0,
+     "skill": "hopc3",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 81.12,
+     "t_sw": 1.580000000001931,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.32
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.136,
+     "deep_cm": 0.0,
+     "rise_cm": 7.0,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc3_6158_s4",
+     "k": 1,
+     "skill": "hopc3",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 114.02,
+     "t_sw": 1.720000000002102,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.46
+     },
+     "done": true,
+     "sync": 0.012,
+     "flight": 0.168,
+     "deep_cm": 0.0,
+     "rise_cm": 10.2,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.189,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc4_6131_s3",
+   "key": "hopc4@6131",
+   "seed": 3,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [90.3] s) of green box; ends 0.14 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc4_6131_s3",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 82.12,
+     "t_sw": 1.3800000000016865,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.08
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.112,
+     "deep_cm": 0.0,
+     "rise_cm": 5.6,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc4_6131_s3",
+     "k": 1,
+     "skill": "hopc4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 116.22,
+     "t_sw": 1.4600000000017843,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.16
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.108,
+     "deep_cm": 0.0,
+     "rise_cm": 6.5,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.055,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc4_6131_s4",
+   "key": "hopc4@6131",
+   "seed": 4,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [96.4] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 35/36 (1 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc4_6131_s4",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 88.52,
+     "t_sw": 1.5000000000018332,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.2
+     },
+     "done": true,
+     "sync": 0.004,
+     "flight": 0.128,
+     "deep_cm": 0.0,
+     "rise_cm": 7.3,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc4_6131_s4",
+     "k": 1,
+     "skill": "hopc4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 123.72,
+     "t_sw": 1.4600000000017843,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.16
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.12,
+     "deep_cm": 0.0,
+     "rise_cm": 6.0,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.065,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc4_6154_s3",
+   "key": "hopc4@6154",
+   "seed": 3,
+   "valid": true,
+   "ok": false,
+   "why": "visited nothing in order (at [] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "refused 9/12 (3 fell)"
+   ],
+   "jumps": [],
+   "no_burst": [],
+   "lag": 0.084,
+   "jumps_error": null
+  },
+  {
+   "ep": "lc_hopc4_6154_s4",
+   "key": "hopc4@6154",
+   "seed": 4,
+   "valid": true,
+   "ok": true,
+   "why": "visited green box in order (at [97.0] s) of green box; ends 0.16 m from the start point (needs <= 0.75)",
+   "fell": false,
+   "checks": [
+    "approved 12/12 (0 fell)",
+    "approved 12/12 (0 fell)"
+   ],
+   "jumps": [
+    {
+     "ep": "lc_hopc4_6154_s4",
+     "k": 0,
+     "skill": "hopc4",
+     "trench_room": [
+      3.6,
+      3.75
+     ],
+     "t0_world": 88.92,
+     "t_sw": 1.360000000001662,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.06
+     },
+     "done": true,
+     "sync": 0.008,
+     "flight": 0.14,
+     "deep_cm": 0.0,
+     "rise_cm": 8.0,
+     "hop": true,
+     "way": "there"
+    },
+    {
+     "ep": "lc_hopc4_6154_s4",
+     "k": 1,
+     "skill": "hopc4",
+     "trench_room": [
+      3.75,
+      3.6
+     ],
+     "t0_world": 121.72,
+     "t_sw": 1.3800000000016865,
+     "verdict": {
+      "ok": true,
+      "fell": false,
+      "why": "crossed",
+      "t": 3.08
+     },
+     "done": true,
+     "sync": 0.0,
+     "flight": 0.176,
+     "deep_cm": 0.0,
+     "rise_cm": 10.3,
+     "hop": true,
+     "way": "back"
+    }
+   ],
+   "no_burst": [],
+   "lag": 0.083,
+   "jumps_error": null
+  }
+ ],
+ "n_valid": 14,
+ "jumps_per_skill": {
+  "hopa4@6131": 4,
+  "hopa4@6154": 3,
+  "hopa4@6158": 1,
+  "hopc3@6131": 4,
+  "hopc3@6158": 4,
+  "hopc4@6131": 4,
+  "hopc4@6154": 2
+ },
+ "hops": 18,
+ "falls": 1,
+ "way": {
+  "there": [
+   11,
+   12
+  ],
+  "back": [
+   7,
+   10
+  ]
+ },
+ "C1": {
+  "hops": 18,
+  "jumps": 22,
+  "bar": 17,
+  "expected": 19.300175,
+  "holds": true
+ },
+ "C2": {
+  "falls": 1,
+  "holds": true
+ },
+ "C3": {
+  "passed": 10,
+  "of": 14,
+  "need": 7,
+  "holds": true
+ }
+}

@@ -82,7 +82,8 @@ class ComponentGeometryTests(unittest.TestCase):
         # Components are servos/fasteners, never a real robot's body shell — this module must not IMPORT the
         # real-mesh kit-bash catalog. Enforced structurally so the boundary can't silently erode. (The
         # docstring may *name* part_catalog to explain the rule; what's forbidden is importing it.)
-        for line in Path("src/virturoid/services/component_geometry.py").read_text(encoding="utf-8").splitlines():
+        src = Path(__file__).resolve().parents[1] / "src" / "virturoid" / "services" / "component_geometry.py"
+        for line in src.read_text(encoding="utf-8").splitlines():
             s = line.strip()
             if s.startswith(("import ", "from ")):
                 self.assertNotIn("part_catalog", s)
