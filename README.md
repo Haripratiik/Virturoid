@@ -226,6 +226,7 @@ the motors cannot carry comes back as a reason, with the joint and the margin.
 | A fitted walk for bodies with three or more legs: 19 of 32 in the test corpus | Most unusual prompts. Of 20 hard ones, one earned a credible verdict, five bodies did not move, four were refused and ten got no answer |
 | One learned network drives four-legged bodies it never saw | That network inside the build pipeline, which still ships searched gaits |
 | Live tasks from a sentence: find an object, push through a door, cross a trench, come back | Most actions nobody has tried: 2, 2 and 0 of 8 learned |
+| Verified gaits are stored by body shape and recalled for the next robot | A gain from that. Of 2163 recalled hints 246 helped, 283 hurt and the rest changed nothing |
 | A per-joint sim-to-real reading, tested on simulated logs | A log from a physical robot |
 
 ## The repo
@@ -254,7 +255,8 @@ Five files carry the ideas:
 | [`morphology_embedding.py`](src/virturoid/services/morphology_embedding.py) | How a new robot finds the robots most like it |
 | [`sysid/fit.py`](src/virturoid/services/sysid/fit.py) | System identification that declines to write what the experiment could not measure |
 
-To work on it:
+**In depth: [src/virturoid/README.md](src/virturoid/README.md)** follows one robot through the simulator's code in a
+short script, and says where to add a motor, a skill or a tool. To work on it:
 
 ```bash
 pip install -e ".[sim,test,web,isaac]" "jax>=0.4"
