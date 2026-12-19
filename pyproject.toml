@@ -17,7 +17,9 @@ dependencies = ["numpy>=1.24"]
 test = ["pytest>=8"]
 # Physics simulation + evaluation + real CAD export (the standard build path: MuJoCo is the engine, build123d
 # gives real B-rep STEP/STL so a build emits real CAD, not placeholders).
-sim = ["mujoco>=3.0", "Pillow>=10.0", "build123d>=0.5"]
+# MuJoCo is capped at the release everything here was measured on. Later ones drop fields this code reads: 3.17 has
+# no MjData.qM, and 4.1 has no MjModel.geom_solmix either, so a robot could not even be imported.
+sim = ["mujoco>=3.0,<3.10", "Pillow>=10.0", "build123d>=0.5", "PyYAML>=6.0"]
 # Real CAD geometry (build123d / OpenCascade) for STEP/STL B-rep export — alias kept for explicit installs.
 cad = ["build123d>=0.5"]
 # Web app / local UI server.
@@ -28,16 +30,16 @@ rl = ["jax>=0.4", "jaxlib>=0.4", "torch>=2.0"]
 # `run_ui.py --ui studio` window (ui_server.run_desktop imports it lazily). pywebview was undeclared in
 # every extra, so the README's documented native-window command could never work after the documented
 # install.  Install with:  pip install -e ".[desktop]"
-desktop = ["PySide6-Essentials>=6.6", "mujoco>=3.0", "pywebview>=4.4"]
+desktop = ["PySide6-Essentials>=6.6", "mujoco>=3.0,<3.10", "pywebview>=4.4"]
 # NVIDIA Isaac Sim / Isaac Lab hand-off: OpenUSD physics export. usd-core is the pure-CPU OpenUSD Python binding
 # (no GPU / Omniverse needed) so we can WRITE and VALIDATE the USD anywhere; mujoco supplies the source model.
-isaac = ["usd-core>=25.8", "mujoco>=3.0"]
+isaac = ["usd-core>=25.8", "mujoco>=3.0,<3.10"]
 # Everything for full local development.
 # LLM design backends. The product runs fully OFFLINE without these (default VIRTUROID_LLM_BACKEND=off), but the
 # documented "a language model authors the anatomy" flow imports them lazily -- so without this extra, setting
 # VIRTUROID_LLM_BACKEND=openai|claude|local on a fresh install raised a bare ModuleNotFoundError.
 llm = ["openai>=1.30", "anthropic>=0.34", "requests>=2.31"]
-all = ["mujoco>=3.0", "Pillow>=10.0", "build123d>=0.5", "fastapi>=0.110", "uvicorn>=0.27",
+all = ["mujoco>=3.0,<3.10", "Pillow>=10.0", "build123d>=0.5", "PyYAML>=6.0", "fastapi>=0.110", "uvicorn>=0.27",
        "jax>=0.4", "jaxlib>=0.4", "torch>=2.0", "PySide6-Essentials>=6.6", "pywebview>=4.4",
        "usd-core>=25.8", "openai>=1.30", "anthropic>=0.34", "requests>=2.31"]
 

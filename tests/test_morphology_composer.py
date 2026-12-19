@@ -83,6 +83,7 @@ class MorphologyComposerTests(unittest.TestCase):
         self.assertFalse([s for s in g.segments if s.name.startswith("finger_")])   # no builder-added stubs
         self.assertEqual(sum(1 for s in g.segments if s.name.startswith("finger")), 6)  # only the 3 limb fingers
 
+    @unittest.skipUnless(_MUJOCO, "MuJoCo not installed.")
     def test_llm_designs_any_class_when_valid(self):
         # P2: the class-gate is gone — the LLM designs even known classes; a valid proposal is used as-is.
         llm = _MockLLM(_VALID_ARM)
@@ -158,6 +159,7 @@ class MorphologyComposerTests(unittest.TestCase):
         self.assertEqual(3, len(llm.calls))  # initial proposal + two grounded repair requests
         self.assertIn("PREVIOUS anatomy graph was rejected", llm.calls[1])
 
+    @unittest.skipUnless(_MUJOCO, "MuJoCo not installed.")
     def test_ai_first_composition_accepts_a_new_model_defined_body_class(self):
         from virturoid.services.intent_planner import BuildPlan
 
@@ -172,6 +174,7 @@ class MorphologyComposerTests(unittest.TestCase):
         self.assertEqual("llm_anatomy_graph", gene.design_source)
         self.assertEqual([], gene.validate())
 
+    @unittest.skipUnless(_MUJOCO, "MuJoCo not installed.")
     def test_ai_first_mode_never_replaces_a_model_body_with_keyword_aerial_template(self):
         from virturoid.services.intent_planner import BuildPlan
 
@@ -182,6 +185,7 @@ class MorphologyComposerTests(unittest.TestCase):
         quadcopter.assert_not_called()
         self.assertEqual("manipulator", gene.robot_class)
 
+    @unittest.skipUnless(_MUJOCO, "MuJoCo not installed.")
     def test_ai_first_mode_does_not_even_prepare_a_template_fallback(self):
         from virturoid.services.intent_planner import BuildPlan
 

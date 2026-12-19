@@ -56,6 +56,9 @@ env:
   # The suite's conftest redirects the memory bank to a temp dir, but CI machines have no developer .env and
   # must not behave as if they might.
   VIRTUROID_NO_LOCAL_ENV: "1"
+  # The robot models every import figure in this repo was measured on. Unpinned, a file renamed upstream turned
+  # enforced tests into skips and the corpus gate red with no change here.
+  MENAGERIE_COMMIT: feadf76d42f8a2162426f7d226a3b539556b3bf5
 
 jobs:
   import:
@@ -97,7 +100,18 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install simulation stack
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim]"
+        # JAX and OpenUSD are here for tests this tier enforces: without them two reward tests and thirteen
+        # Isaac export tests skip.
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim,isaac]" "jax>=0.4"
+      # One test in this tier walks a real robot. Two folders of the Menagerie (about 70 MB) instead of all of it.
+      - name: Fetch the real robots this tier walks
+        run: |
+          D=~/.cache/robot_descriptions/mujoco_menagerie
+          mkdir -p "$D" && cd "$D" && git init -q
+          git remote add origin https://github.com/google-deepmind/mujoco_menagerie.git
+          git sparse-checkout set unitree_go2 anybotics_anymal_c
+          git fetch -q --depth 1 --filter=blob:none origin "$MENAGERIE_COMMIT"
+          git checkout -q FETCH_HEAD
       # Printed BEFORE the run so the limits are in the log of every job, pass or fail, rather than in a
       # document that only gets read after an incident.
       - name: What this gate enforces, and what it misses
@@ -130,20 +144,26 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
+      # MUJOCO_GL is left unset on purpose: the runner has no display, so this job also proves that the package
+      # picks a backend that can draw without one.
       - name: Install simulation stack
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim]"
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgles2 libgl1-mesa-dri
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,sim]"
       - name: Cache the MuJoCo Menagerie checkout
         id: menagerie
         uses: actions/cache@v4
         with:
           path: ~/.cache/robot_descriptions/mujoco_menagerie
-          key: menagerie-${{ runner.os }}-v1
+          key: menagerie-${{ runner.os }}-${{ env.MENAGERIE_COMMIT }}
       - name: Fetch the MuJoCo Menagerie
         if: steps.menagerie.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.cache/robot_descriptions
-          git clone --depth 1 https://github.com/google-deepmind/mujoco_menagerie.git \
-            ~/.cache/robot_descriptions/mujoco_menagerie
+          D=~/.cache/robot_descriptions/mujoco_menagerie
+          mkdir -p "$D" && cd "$D" && git init -q
+          git fetch -q --depth 1 https://github.com/google-deepmind/mujoco_menagerie.git "$MENAGERIE_COMMIT"
+          git checkout -q FETCH_HEAD
       - name: What this gate enforces, and what it misses
         run: python scripts/ci_gate.py list --tier corpus
       # If the clone above silently produced nothing, every one of these tests pytest.skips and the run goes
@@ -175,25 +195,31 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install simulation stack
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim]"
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgles2 libgl1-mesa-dri
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,sim,web,isaac]" "jax>=0.4"
       - name: Cache the MuJoCo Menagerie checkout
         id: menagerie
         uses: actions/cache@v4
         with:
           path: ~/.cache/robot_descriptions/mujoco_menagerie
-          key: menagerie-${{ runner.os }}-v1
+          key: menagerie-${{ runner.os }}-${{ env.MENAGERIE_COMMIT }}
       # Without the corpus, ~83 import-side tests skip and the "full" suite is not full. Fetched here for the
       # same reason it is fetched above: a green run must mean the tests ran.
       - name: Fetch the MuJoCo Menagerie
         if: steps.menagerie.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.cache/robot_descriptions
-          git clone --depth 1 https://github.com/google-deepmind/mujoco_menagerie.git \
-            ~/.cache/robot_descriptions/mujoco_menagerie
+          D=~/.cache/robot_descriptions/mujoco_menagerie
+          mkdir -p "$D" && cd "$D" && git init -q
+          git fetch -q --depth 1 https://github.com/google-deepmind/mujoco_menagerie.git "$MENAGERIE_COMMIT"
+          git checkout -q FETCH_HEAD
       # No --deselect. The one that used to live here (#185 pick-place) was still excluding a test that now
       # passes in 7.4 s, measured 2026-08-07 -- a temporary blind spot that outlived its cause by weeks. If a
       # test must be excluded again, put the exclusion here with a date and delete it the day it lands.
       - name: Run the whole test suite
+        env:
+          MUJOCO_GL: egl          # no display on the runner; Mesa draws the renders in software
         run: python -m pytest -q -rs
       # The suite must not bank into the repo's own memory. tests/ asserts this from the inside; this step
       # asserts it from the outside, where a path the test does not know about would still be caught. Closed

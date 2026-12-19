@@ -614,6 +614,70 @@ def _source_rest_pose(mj, name_of, BODY) -> tuple[dict, str | None]:
     return pose, (kname or f"key{kid}")
 
 
+#: How high a robot stands when its file does not say: this much of its height on straight legs. It is what Unitree
+#: states for the A1, Go1 and Go2, and from their URDFs alone it gives back the angles they ship (0.9 and -1.8 rad).
+_STANCE_HEIGHT = 0.62
+
+
+def _computed_standing_pose(mj, name_of, BODY) -> dict[str, float]:
+    """A standing pose for a robot on legs whose ZERO pose its own joint limits forbid; ``{}`` for every other robot.
+
+    A URDF has no keyframes, so it cannot say how its robot stands, and for a published quadruped zero is no answer:
+    the legs are straight and the knees are past their stops (a Go1's calf runs from -2.82 to -0.89 rad). Spawned
+    like that, all nine quadruped URDFs measured on 2026-12-18 fell before they took a step. So each leg is bent,
+    inside its limits, until its foot is straight above where the zero pose has it and the robot stands at
+    ``_STANCE_HEIGHT``. It reads the geometry and nothing else: no names, no angles per robot.
+    """
+    import mujoco
+    import numpy as np
+
+    hinge = [j for j in range(mj.njnt) if int(mj.jnt_type[j]) == 3]
+    adr = {j: int(mj.jnt_qposadr[j]) for j in hinge}
+    lo = {j: float(mj.jnt_range[j][0]) if mj.jnt_limited[j] else -np.pi for j in hinge}
+    hi = {j: float(mj.jnt_range[j][1]) if mj.jnt_limited[j] else np.pi for j in hinge}
+    tips, _ = _limb_tips(mj, name_of)
+    if len(tips) < MIN_STANDING_LEGS or not any(lo[j] > 1e-3 or hi[j] < -1e-3 for j in hinge):
+        return {}
+
+    def inside(j: int, angle: float) -> float:                    # its limits, a little off the stops
+        margin = 0.05 * (hi[j] - lo[j])
+        return min(max(angle, lo[j] + margin), hi[j] - margin)
+
+    legs = {}                                                     # foot geom -> the joints that move this leg alone
+    for g, _ in tips:
+        body, legs[g] = int(mj.geom_bodyid[g]), []
+        while body > 0:
+            legs[g] += [j for j in hinge if int(mj.jnt_bodyid[j]) == body]
+            body = int(mj.body_parentid[body])
+    legs = {g: [j for j in own if sum(j in other for other in legs.values()) == 1][::-1] for g, own in legs.items()}
+
+    d = mujoco.MjData(mj)                                         # a fresh state: zero, with the base upright
+    mujoco.mj_kinematics(mj, d)
+    goal = {g: d.geom_xpos[g] + (0.0, 0.0, (1.0 - _STANCE_HEIGHT) * float(d.xanchor[own[0]][2] - d.geom_xpos[g][2]))
+            for g, own in legs.items() if own}
+    for j in hinge:
+        if lo[j] > 0.0 or hi[j] < 0.0:
+            d.qpos[adr[j]] = inside(j, 0.0)
+    jac = np.zeros((3, mj.nv))
+    for g, target in goal.items():
+        for _ in range(200):                                      # damped least squares, kept inside the limits
+            mujoco.mj_kinematics(mj, d)
+            mujoco.mj_comPos(mj, d)
+            err = target - d.geom_xpos[g]
+            if float(np.linalg.norm(err)) < 1e-4:
+                break
+            mujoco.mj_jacGeom(mj, d, jac, None, g)
+            A = jac[:, [int(mj.jnt_dofadr[j]) for j in legs[g]]]
+            for j, step in zip(legs[g], A.T @ np.linalg.solve(A @ A.T + 1e-4 * np.eye(3), err)):
+                d.qpos[adr[j]] = inside(j, float(d.qpos[adr[j]]) + float(np.clip(step, -0.2, 0.2)))
+    pose = {}
+    for j in hinge:
+        bid = int(mj.jnt_bodyid[j])
+        if abs(float(d.qpos[adr[j]])) > 1e-3:
+            pose[f"{name_of(BODY, bid) or f'body{bid}'}_joint"] = round(float(d.qpos[adr[j]]), 5)
+    return pose
+
+
 # --------------------------------------------------------------------------------- import memoization
 #
 # IMPORTING A REAL ROBOT IS NOT CHEAP, and the test suite imports the same handful over and over. MEASURED on
@@ -711,17 +775,17 @@ def _source_identity(source: str) -> tuple | None:
     return ("text", hashlib.sha256(source.encode("utf-8", "replace")).hexdigest())
 
 
-def _import_cache_key(source: str, robot_id: str | None, species: str | None):
+def _import_cache_key(source: str, robot_id: str | None, species: str | None, free_base: bool = False):
     """The identity of THIS import, or ``None`` when it must not be cached.
 
-    The model's identity is ``_source_identity``. The caller's ``robot_id`` and ``species`` are added here and
-    only here, because they change what the import RETURNS (the gene carries both) even though they change
-    nothing about the geometry, which is why the baked-mesh directory leaves them out.
+    The model's identity is ``_source_identity``. The caller's ``robot_id``, ``species`` and ``free_base`` are added
+    here and only here, because they change what the import RETURNS even though they change nothing about the
+    geometry, which is why the baked-mesh directory leaves them out.
     """
     if os.environ.get("VIRTUROID_IMPORT_CACHE") != "1":
         return None
     ident = _source_identity(source)
-    return None if ident is None else (*ident, (robot_id, species))
+    return None if ident is None else (*ident, (robot_id, species, free_base))
 
 
 def clear_import_cache() -> None:
@@ -762,8 +826,12 @@ def _restore_import(snap: dict) -> dict:
     }
 
 
-def import_robot(source: str, *, robot_id: str | None = None, species: str | None = None) -> dict:
+def import_robot(source: str, *, robot_id: str | None = None, species: str | None = None,
+                 free_base: bool = False) -> dict:
     """Import a URDF/MJCF (file path or XML string) into a RobotGene.
+
+    ``free_base=True`` says that this URDF's robot is not bolted down, for a caller that knows more than the file
+    does. A URDF whose robot clearly stands on its legs is treated that way without being asked.
 
     Returns ``{"gene", "warnings", "backend_support", "species", "robot_class", "valid", "simulable",
     "simulation_check"}``. ``valid`` is true only when the gene passes schema validation AND the compiled twin
@@ -774,11 +842,11 @@ def import_robot(source: str, *, robot_id: str | None = None, species: str | Non
     Memoized ONLY under ``VIRTUROID_IMPORT_CACHE=1`` (see the block above); otherwise every call does the full
     parse, exactly as before.
     """
-    key = _import_cache_key(source, robot_id, species)
+    key = _import_cache_key(source, robot_id, species, free_base)
     snap = _IMPORT_CACHE.get(key) if key is not None else None
     if snap is not None:
         return _restore_import(snap)
-    out = _import_robot_uncached(source, robot_id=robot_id, species=species)
+    out = _import_robot_uncached(source, robot_id=robot_id, species=species, free_base=free_base)
     if key is not None:
         try:                                     # a cache may make an import faster; it may never make it fail
             _IMPORT_CACHE[key] = _snapshot_import(out)
@@ -787,7 +855,8 @@ def import_robot(source: str, *, robot_id: str | None = None, species: str | Non
     return out
 
 
-def _import_robot_uncached(source: str, *, robot_id: str | None = None, species: str | None = None) -> dict:
+def _import_robot_uncached(source: str, *, robot_id: str | None = None, species: str | None = None,
+                           free_base: bool = False) -> dict:
     """The real import. ``import_robot`` is the (opt-in) memoizing front door onto this."""
     import mujoco
 
@@ -803,7 +872,8 @@ def _import_robot_uncached(source: str, *, robot_id: str | None = None, species:
     except OSError:
         _text = source
     _is_xacro_suffix = len(source) < 512 and (source.endswith(".xacro") or source.endswith(".urdf.xacro"))
-    if "<xacro:" in _text or "${" in _text or _is_xacro_suffix:
+    from virturoid.services.model_import import is_xacro_template
+    if is_xacro_template(_text) or _is_xacro_suffix:
         return {
             "gene": None, "backend_support": {}, "species": None, "robot_class": None, "valid": False,
             "simulable": False,
@@ -818,8 +888,9 @@ def _import_robot_uncached(source: str, *, robot_id: str | None = None, species:
     # Measured on MuJoCo Menagerie: shadow_hand/keyframes.xml is the single import failure in the whole 63-model
     # corpus, and it fails as a raw `ValueError: keyframe 'scissors': invalid qpos size, expected 0, got 24`,
     # which tells the customer nothing. A <mujoco> root carrying no BODY is the signature: it declares things for
-    # someone else's worldbody. Say so, and name the model file sitting next to it.
-    if "<mujoco" in _text and "<body" not in _text:
+    # someone else's worldbody. Say so, and name the model file sitting next to it. A URDF may carry a <mujoco>
+    # block of compiler settings inside its <robot>: Unitree's H1 and G1 do, and were refused here until 2026-12-18.
+    if "<mujoco" in _text and "<body" not in _text and "<robot" not in _text:
         _sibling = ""
         try:
             _p = Path(source)
@@ -841,19 +912,31 @@ def _import_robot_uncached(source: str, *, robot_id: str | None = None, species:
         }
 
     mj = _load_model(source, mujoco, warnings)
+    if "<robot" in _text and not any(int(t) == 0 for t in mj.jnt_type):
+        # A ROBOT THAT STANDS ON ITS LEGS IS NOT BOLTED DOWN, but URDF cannot say so, and MuJoCo merges a root that
+        # has no joint into the world: the trunk's name, shape and mass are gone (16.1 -> 9.0 kg on Unitree's own
+        # Go2 URDF, measured 2026-12-18). Load it again with the root on a free joint, and the trunk is a link.
+        if free_base or _stands_on_legs(mj, lambda obj, i: mujoco.mj_id2name(mj, obj, i) or ""):
+            try:
+                mj = _load_model(source, mujoco, [], free_root=True)
+                warnings.append(
+                    f"a URDF cannot say that a robot's base is free, so its root link "
+                    f"{mujoco.mj_id2name(mj, mujoco.mjtObj.mjOBJ_BODY, 1)!r} was given a free joint. It keeps "
+                    f"the {float(mj.body_mass[1]):.3f} kg that MuJoCo would otherwise merge into the world")
+            except Exception:  # noqa: BLE001 - the model as first loaded still stands; its loss is reported below
+                pass
 
     name_of = lambda obj, i: (mujoco.mj_id2name(mj, obj, i) or "")  # noqa: E731
     BODY, JNT, GEOM, SITE = (mujoco.mjtObj.mjOBJ_BODY, mujoco.mjtObj.mjOBJ_JOINT,
                              mujoco.mjtObj.mjOBJ_GEOM, mujoco.mjtObj.mjOBJ_SITE)
 
-    # THE ONE MASS DIFFERENCE WE CANNOT REMOVE, REPORTED WITH ITS NUMBER. MuJoCo's URDF loader welds the
-    # static base into the world and discards its `<inertial>` (see `_urdf_world_fused_links`), so the model
-    # every twin is built from is already lighter than the file the customer wrote -- as is their own MuJoCo
-    # run of it. We cannot recover it here without rebuilding the whole body tree on `fusestatic="false"`,
-    # which is a different change; what we can do is stop hiding it. It USED to be hidden, badly: the
-    # synthesized base was handed a copy of the first root's mass, which papered over part of the hole with an
-    # unrelated number. The text scan is CROSS-CHECKED against the compiled total before it says anything --
-    # if the two do not reconcile, the parse is not trusted and nothing is claimed.
+    # WHERE THE TWIN AND THE FILE DISAGREE ABOUT MASS, REPORTED WITH THE NUMBER. A robot on legs got its trunk
+    # back above. A robot that really is bolted down keeps MuJoCo's reading: the loader welds the static base into
+    # the world and discards its `<inertial>` (see `_urdf_world_fused_links`), so the twin is lighter than the file
+    # the customer wrote, as is their own MuJoCo run of it. It USED to be hidden, badly: the synthesized base was
+    # handed a copy of the first root's mass, which papered over part of the hole with an unrelated number. The
+    # text scan is CROSS-CHECKED against the compiled total before it says anything: if the two do not reconcile,
+    # the parse is not trusted and nothing is claimed.
     if "<robot" in _text:
         try:
             _fused, _declared = _urdf_world_fused_links(_text)
@@ -872,6 +955,11 @@ def _import_robot_uncached(source: str, *, robot_id: str | None = None, species:
                     f"is true of the model your own MuJoCo compiles from this file, so the twin matches your "
                     f"simulator at {_compiled:.3f} kg — it does not match your BOM. Re-export with the base "
                     f"link jointed to a dummy root, or state the base mass when you ground the design.")
+            elif _compiled > _declared * 1.005 and any(int(t) == 0 for t in mj.jnt_type):
+                warnings.append(
+                    f"the twin weighs {_compiled:.3f} kg and your URDF declares {_declared:.3f} kg: MuJoCo weighs a "
+                    f"link that has a shape and no <inertial> by its volume, as water. Give those links an "
+                    f"<inertial> if the difference matters.")
         except Exception:  # noqa: BLE001 - a disclosure may never be the thing that fails an import
             pass
 
@@ -1414,6 +1502,13 @@ def _import_robot_uncached(source: str, *, robot_id: str | None = None, species:
         if _pose:
             gene.metadata = {**(gene.metadata or {}), "rest_pose": _pose,
                              "rest_pose_source": f"source keyframe {_key!r}"}
+        elif _key is None and (_pose := _computed_standing_pose(mj, name_of, BODY)):
+            gene.metadata = {**(gene.metadata or {}), "rest_pose": _pose, "rest_pose_computed": True,
+                             "rest_pose_source": "computed from your geometry: your model declares no rest pose, and "
+                                                 "its zero pose is outside its own joint limits"}
+            warnings.append("your model declares no rest pose, and its zero pose is outside its own joint limits, so "
+                            "a standing pose was computed: each foot under its place in the zero pose, legs bent. "
+                            "Give the robot's real one as a keyframe in an MJCF if it differs.")
     except Exception as _exc:  # noqa: BLE001 - a pose is a fidelity aid, never an import blocker
         # But it must not be a SILENT aid: this clause once swallowed a plain NameError introduced by a refactor,
         # and every model quietly lost its stance. The breadth sweep spotted it first (Cassie's `posed` count went
@@ -1911,10 +2006,12 @@ def _sanitize_urdf_meshes(text: str, base_dir: str | None) -> tuple[str, int]:
     return text, n
 
 
-def _load_model(source: str, mujoco, warnings: list[str]):
+def _load_model(source: str, mujoco, warnings: list[str], *, free_root: bool = False):
     """Load an MjModel from a path or XML string. URDFs load from a file (MuJoCo runs its URDF compiler); a URDF
     that references MISSING meshes is retried with those meshes swapped for primitive geoms so the import still
-    succeeds (with a warning) instead of hard-failing on a moved/mesh-less folder."""
+    succeeds (with a warning) instead of hard-failing on a moved/mesh-less folder.
+
+    ``free_root`` puts the model's root link on a free joint, and raises if there is no single root."""
     p = Path(source)
     is_file = len(source) < 512 and p.exists()
     base_dir = str(p.parent) if is_file else None
@@ -1922,7 +2019,17 @@ def _load_model(source: str, mujoco, warnings: list[str]):
         text = p.read_text(encoding="utf-8", errors="replace") if is_file else source
     except OSError:
         text = source
-    is_urdf = "<robot" in text[:400].lower()
+    is_urdf = "<robot" in text.lower()
+
+    def _from_path(path: str):
+        if not free_root:
+            return mujoco.MjModel.from_xml_path(path)
+        spec = mujoco.MjSpec.from_file(path)         # edited before compiling, because compiling is what merges it
+        roots = list(spec.worldbody.bodies)
+        if len(roots) != 1:
+            raise ValueError(f"{len(roots)} root links, so there is no single one to free")
+        roots[0].add_freejoint()
+        return spec.compile()
 
     def _compile(xml_text: str):
         if not is_urdf:
@@ -1952,7 +2059,7 @@ def _load_model(source: str, mujoco, warnings: list[str]):
         with tempfile.NamedTemporaryFile("w", suffix=".urdf", delete=False, encoding="utf-8", dir=out_dir) as f:
             f.write(xml_text); tmp = f.name
         try:
-            return mujoco.MjModel.from_xml_path(tmp)
+            return _from_path(tmp)
         finally:
             try:
                 Path(tmp).unlink()
@@ -1963,7 +2070,7 @@ def _load_model(source: str, mujoco, warnings: list[str]):
 
     # 1) faithful attempt (a real file loads straight from its path so meshes/compiler resolve)
     try:
-        return mujoco.MjModel.from_xml_path(str(p)) if is_file else _compile(text)
+        return _from_path(str(p)) if is_file else _compile(text)
     except (OSError, ValueError) as exc:
         first_err = str(exc)
     # 2) DETERMINISTIC REPAIR PASS + retry — a real exporter's URDF (the as-published Go2) hits MuJoCo's
@@ -2578,7 +2685,24 @@ def _joint_for_body(mj, body_id, jnts_of, jnt_force, bname, warnings):
 
 
 def _standing_limbs(mj, name_of) -> tuple[int, float]:
-    """``(how many limb-chains reach the ground, support-polygon area / height^2)`` in the source's rest stance.
+    """``(how many limb-chains reach the ground, support-polygon area / height^2)``; ``_limb_tips`` finds them."""
+    import numpy as np
+
+    tips, height = _limb_tips(mj, name_of)
+    T = np.asarray([xy for _, xy in tips], dtype=float)
+    area = 0.0
+    if len(T) >= 3:                                               # shoelace over the angularly-sorted hull
+        ctr = T.mean(axis=0)
+        order = np.argsort(np.arctan2(T[:, 1] - ctr[1], T[:, 0] - ctr[0]))
+        P = T[order]
+        area = 0.5 * abs(float(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])))
+    return len(T), area / (height ** 2)
+
+
+def _limb_tips(mj, name_of) -> tuple[list, float]:
+    """``([(geom, (x, y)), ...], standing height)``: what each limb that carries the robot touches the ground with.
+
+    Measured in the source's own rest stance.
 
     Counting limb-chains alone cannot tell a leg from an arm or a finger, and that is the whole difficulty: a
     humanoid has FOUR limbs (two legs + two arms) and a four-fingered hand has four too. What separates them is
@@ -2586,9 +2710,9 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
     touch down. Wheels are excluded for free by the >=2-actuated-joint test a limb already has to pass (a wheel is
     one continuous hinge), which is also why a wheeled base with an arm counts ZERO standing limbs.
 
-    The second return value is the real physics of standing: the horizontal area spanned by the limb TIPS,
-    normalised by the body's height so it is scale-free. Measured across the corpus it separates cleanly --
-    quadrupeds 1.04-1.79, Tiago's four casters 0.078, and every hand, gripper and arm exactly 0.0 because
+    What the tips are for is the real physics of standing: the horizontal area spanned by the limb TIPS,
+    normalised by the body's height so it is scale-free. Measured across the corpus it separates cleanly:
+    quadrupeds 0.267 and up, Tiago's four casters 0.078, hands at most 0.043 and most of them 0.0, because
     fingertips are collinear. That is what lets a FIXED-BASE body still be recognised as legged, which matters
     because URDF has no floating-base concept: MuJoCo's URDF loader adds no freejoint, so an ordinary URDF
     quadruped presents exactly like a hand does.
@@ -2600,7 +2724,7 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
     for b in range(1, mj.nbody):
         kids[int(mj.body_parentid[b])].append(b)
     if not kids.get(0):
-        return 0, 0.0
+        return [], 1.0
 
     d = mujoco.MjData(mj)
     kid, _ = _preferred_rest_key(mj, name_of)
@@ -2608,7 +2732,7 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
         mujoco.mj_resetDataKeyframe(mj, d, kid)
     mujoco.mj_forward(mj, d)
 
-    zlo, zhi, xy = {}, {}, {}
+    zlo, zhi, low = {}, {}, {}
     for g in range(mj.ngeom):
         if int(mj.geom_type[g]) == int(mujoco.mjtGeom.mjGEOM_PLANE):
             continue
@@ -2618,11 +2742,11 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
         ctr, ext = float(p[2]), float((np.abs(R) @ h)[2])
         b = int(mj.geom_bodyid[g])
         if b not in zlo or ctr - ext < zlo[b]:
-            xy[b] = (float(p[0]), float(p[1]))                   # where this body's LOWEST point sits, in plan
+            low[b] = (g, (float(p[0]), float(p[1])))             # this body's LOWEST geom, and where it sits in plan
         zlo[b] = min(zlo.get(b, ctr - ext), ctr - ext)
         zhi[b] = max(zhi.get(b, ctr + ext), ctr + ext)
     if not zlo:
-        return 0, 0.0
+        return [], 1.0
     lo, hi = min(zlo.values()), max(zhi.values())
     height = max(hi - lo, 1e-6)
     band = lo + 0.18 * height                                    # "touching down", tolerant of a bent-knee stance
@@ -2653,12 +2777,9 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
         solid = [x for x in chain if x in zhi]
         return bool(solid) and (max(zhi[x] for x in solid) - min(zlo[x] for x in solid)) >= 0.25 * height
 
-    def tip_of(b: int) -> tuple[float, float]:
-        """Where this limb touches down, in plan view — its lowest ground-band body."""
-        chain = _descendants(kids, b) | {b}
-        low = [x for x in chain if x in zlo and zlo[x] <= band]
-        best = min(low or [x for x in chain if x in zlo] or [b], key=lambda x: zlo.get(x, hi))
-        return xy.get(best, (0.0, 0.0))
+    def tip_of(b: int) -> tuple[int, tuple[float, float]]:
+        """What this limb touches down with: the lowest geom of its lowest body, which ``carries`` says exists."""
+        return low[min((x for x in _descendants(kids, b) | {b} if x in zlo), key=lambda x: zlo[x])]
 
     def walk(b: int, seen=None) -> list:
         """Descend to where the load-bearing chains actually DIVERGE, then collect one tip per limb.
@@ -2686,17 +2807,23 @@ def _standing_limbs(mj, name_of) -> tuple[int, float]:
     # root and is identical to starting there; but MuJoCo FUSES a static root into the world, so a URDF whose
     # torso has no joint to the world leaves four separate leg roots and no trunk at all. Picking the "biggest"
     # root body then picked ONE LEG and counted one limb. Measured on the 4-leg fixture: 1 limb -> manipulator.
-    tips = walk(0)
-    if not tips:
-        return 0, 0.0
-    T = np.asarray(tips, dtype=float)
-    area = 0.0
-    if len(T) >= 3:                                               # shoelace over the angularly-sorted hull
-        ctr = T.mean(axis=0)
-        order = np.argsort(np.arctan2(T[:, 1] - ctr[1], T[:, 0] - ctr[0]))
-        P = T[order]
-        area = 0.5 * abs(float(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])))
-    return len(T), area / (height ** 2)
+    return walk(0), height
+
+
+#: What promotes a FIXED-BASE model to a legged robot: this many limbs on the ground, spanning this much of it.
+#: Measured over 100 Menagerie models and 55 published URDFs (2026-12-18): every quadruped spans 0.267 or more, and
+#: the least is one whose URDF stands it on straight legs; casters reach 0.078, and hands standing on their
+#: fingertips 0.043. The bar was 0.5 until then, which called the URDFs of an A1, a Go1 and a Go2 robot arms.
+MIN_STANDING_LEGS = 3
+MIN_SUPPORT_AREA = 0.15
+
+
+def _stands_on_legs(mj, name_of) -> bool:
+    try:
+        legs, support = _standing_limbs(mj, name_of)
+    except Exception:  # noqa: BLE001 - a guess about the body must never break the import
+        return False
+    return legs >= MIN_STANDING_LEGS and support >= MIN_SUPPORT_AREA
 
 
 def _descendants(kids: dict, b: int) -> set:
@@ -2758,11 +2885,10 @@ def _infer_class(segments, roots, mj, name_of=None) -> str:
     # FIXED BASE, but that is weak evidence on its own: URDF has no floating-base concept, so MuJoCo's URDF
     # loader adds no freejoint and an ordinary URDF quadruped -- or one whose static torso got fused into the
     # world, leaving four separate leg roots -- looks exactly as "fixed" as a bench-mounted hand. Only a real
-    # SUPPORT POLYGON promotes it: >=3 limbs whose tips span meaningful ground area. Measured, that threshold has
-    # room on both sides (quadrupeds 1.04-1.79, casters 0.078, every hand and gripper exactly 0.0 because
-    # fingertips are collinear). Deliberately NOT extended to 2 limbs: a two-fingered gripper would become a
-    # biped, and a fixed-base URDF biped is far rarer than that mistake would be common.
-    if legs >= 3 and support >= 0.5:
+    # SUPPORT POLYGON promotes it: >=3 limbs whose tips span meaningful ground area (``MIN_SUPPORT_AREA`` gives the
+    # measurements). Deliberately NOT extended to 2 limbs: a two-fingered gripper would become a biped, and a
+    # fixed-base URDF biped is far rarer than that mistake would be common.
+    if legs >= MIN_STANDING_LEGS and support >= MIN_SUPPORT_AREA:
         return family_from_legs(legs)
     if n_rev <= 1 and not has_grip:
         return "mobile_base"                                    # a fixed sensor/prop, not an articulated machine

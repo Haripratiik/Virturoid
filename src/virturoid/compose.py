@@ -71,6 +71,9 @@ def main(argv=None) -> int:
                                  strict_llm=not args.offline_template)
     except Exception as exc:  # noqa: BLE001
         print(f"ERROR: could not compose a robot: {exc}", file=sys.stderr)
+        if type(exc).__name__ == "LLMDesignUnavailable" and not args.offline_template:
+            print("Add --offline-template to use the built-in composer, or set VIRTUROID_LLM_BACKEND (see "
+                  "guide/usage.md) to let a language model design the body.", file=sys.stderr)
         return 1
 
     ee = gene.end_effector()

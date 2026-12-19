@@ -271,6 +271,7 @@ def _model_compile_probe():
 # template. Both now come from ``body_kind`` -- the one place body classification lives -- rather than being
 # re-listed here, which is how the copies drifted apart in the first place.
 from virturoid.services.body_kind import (  # noqa: E402
+    FLOATING_BASE_CLASSES,
     LEGGED_CLASSES as _LEGGED_CLASSES,
     QUAD_TEMPLATE_CLASSES as _QUAD_TEMPLATE_CLASSES,
     family_from_legs,
@@ -711,6 +712,21 @@ def _ingest_project_inner(args: dict) -> dict:
                 _fam = _legged_family(gene)
                 result["notes"].append(f"reclassified the import from '{gene.robot_class}' to '{_fam}' (it "
                                        f"stands on limbs off a common base, not on wheels or a bench mount)")
+                # ...AND UNBOLT IT. The fixed base came in with the wrong class. Correcting only the class left the
+                # editable body welded to the world, without its trunk: every gait returned 0.0 m without stepping,
+                # and the customer read that as "your robot does not walk". Found 2026-12-18 by importing a
+                # quadruped this product had exported itself.
+                if _fam in FLOATING_BASE_CLASSES and gene.base_mount != "free":
+                    _again = import_robot(model_path, robot_id=args.get("robot_id"), free_base=True)
+                    if _again.get("gene") is not None and _again.get("valid"):
+                        gene = _again["gene"]
+                        result["import"].update(
+                            {k: _again[k] for k in ("robot_class", "species", "valid", "simulable")},
+                            simulation_check=_again.get("simulation_check") or {},
+                            warnings=list(_again.get("warnings", []))[:8])
+                    gene.base_mount = "free"
+                    result["notes"].append("a URDF cannot say that its robot's base is free, so the editable body "
+                                           "was given a free base and can move")
                 gene.robot_class = _fam
         except Exception:  # noqa: BLE001
             _kind = getattr(gene, "robot_class", "")
