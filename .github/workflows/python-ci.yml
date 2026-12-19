@@ -5,7 +5,7 @@ name: Python CI
 # Three tiers, in ascending order of what they can prove:
 #
 #   1. import      (~2 min, every PR)   the package imports and its pure gates hold on 3.10 and 3.12.
-#   2. gate/fast   (~5 min, every PR)   the REGRESSION RATCHET: ~176 tests across 20 files, each file tied in
+#   2. gate/fast   (~5 min, every PR)   the REGRESSION RATCHET: 23 test files, each file tied in
 #                                       scripts/ci_gate.py to a defect this repo actually shipped.
 #   3. corpus      (~15 min, nightly)   the same idea against the real MuJoCo Menagerie (2.1 GB), which is why
 #                                       it is not on the PR path.
@@ -13,7 +13,7 @@ name: Python CI
 #
 # THE LIMITS OF TIERS 1-3, stated here because a green check is what people read, not a report:
 #
-#   * Tier 2 enforces 20 of ~357 test files. Tier 3 adds 5. THE OTHER ~332 ARE NOT GATED ON A PR.
+#   * Tier 2 enforces 23 of 420 test files. Tier 3 adds 5. THE OTHER 392 ARE NOT GATED ON A PR.
 #     `python scripts/ci_gate.py list` prints that count on every run, from the code that owns the list.
 #   * A subset has lied here before: 78 tests green on a hand-picked subset while the full suite held 12 reds
 #     (2026-07-29). Passing tiers 1-3 is evidence, not proof.
@@ -150,7 +150,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgles2 libgl1-mesa-dri
           python -m pip install --upgrade pip
-          python -m pip install -e ".[test,sim]"
+          python -m pip install -e ".[test,sim,isaac]"
       - name: Cache the MuJoCo Menagerie checkout
         id: menagerie
         uses: actions/cache@v4
