@@ -1,16 +1,14 @@
-"""End-to-end proof: a customer (say, an Optimus robotics engineer) DROPS A FOLDER of their existing robot --
-a URDF, a BOM, CAD meshes, a plain-english description, and their OWN control script -- and Virturoid ingests all
-of it into ONE editable, simulate-able robot, then MODIFIES/IMPROVES the design AND runs+improves their controller.
-
-It reuses artifacts Virturoid itself exported earlier (build/agent_exports/... + build/.../cad) as the customer's
-"existing files", so the whole loop is exercised on realistic data with no hand-authoring:
+"""Bring your own robot, end to end: drop a folder in, run its own controller, improve it, change the design, improve again.
 
     python scripts/demo_ingest_customer.py
 
-Steps: (1) assemble the drop-folder, (2) ingest_project -> held robot + applied materials/payload + detected
-control script, (3) verify it in sim (baseline), (4) AMEND it (carry a heavier payload) -> re-verify, (5)
-adopt_control_script -> RUN the customer's controller in physics and IMPROVE it (measured before/after).
-Everything printed is measured; nothing staged.
+The folder holds what a customer would have: a robot model, a bill of materials, a CAD mesh, a controller with its
+parameters, and a few sentences. The robot in it is a quadruped this repo exported earlier (build/agent_exports/...).
+A fresh clone has none, so the first run builds and exports one, which takes a few minutes. Later runs reuse it.
+
+Steps: (1) assemble the folder, (2) ingest it into one editable robot, (3) run the customer's controller in physics and
+tune it, (4) give the robot a 2 kg payload, (5) run the old controller on the new body and tune it again. Every number
+is measured in this run.
 """
 from __future__ import annotations
 
@@ -25,117 +23,114 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("VIRTUROID_NO_LOCAL_ENV", "1")
 
+PAYLOAD_KG = 2.0
+
 
 def _find_quad_export() -> Path | None:
-    """A previously-exported QUADRUPED bundle (has a URDF + BOM + gait controller) to pose as the customer's robot."""
+    """A quadruped exported earlier (its model, parts, controller and parameters) to stand in for the customer's."""
     for d in sorted((ROOT / "build" / "agent_exports").glob("robot_*")):
-        bom = d / "bom.json"
-        ctl = d / "software" / "gait_controller.py"
-        prm = d / "software" / "controller" / "policy_params.json"
-        urdf = d / "robot" / "robot.urdf"
-        if bom.exists() and ctl.exists() and prm.exists() and urdf.exists():
+        needed = [d / "robot.xml", d / "bom.json", d / "software" / "gait_controller.py",
+                  d / "software" / "controller" / "policy_params.json"]
+        if all(p.exists() for p in needed):
             try:
-                if json.loads(bom.read_text()).get("robot_class") in ("quadruped", "hexapod"):
+                if json.loads((d / "bom.json").read_text(encoding="utf-8")).get("robot_class") == "quadruped":
                     return d
             except Exception:  # noqa: BLE001
                 continue
     return None
 
 
-def assemble_customer_folder(dst: Path) -> Path:
-    """Build the 'random folder the customer drops us' from reused Virturoid outputs + a plain-english description."""
-    proj = dst / "optimus_dropbox"
-    (proj / "robot").mkdir(parents=True, exist_ok=True)
-    (proj / "control").mkdir(parents=True, exist_ok=True)
-    (proj / "cad").mkdir(parents=True, exist_ok=True)
+def _build_quad_export() -> Path | None:
+    """No exported quadruped on this machine yet: build one offline and export it, as any user would."""
+    from virturoid.services.agent_tools import call_tool
+    print("   no exported quadruped on this machine yet, so building one first (a few minutes, once) ...", flush=True)
+    rid = call_tool("create_robot", {"prompt": "a quadruped robot dog"}).get("result", {}).get("robot_id")
+    if rid:
+        call_tool("export_held", {"robot_id": rid})
+    return _find_quad_export()
 
-    exp = _find_quad_export()
-    if exp is not None:
-        shutil.copy(exp / "robot" / "robot.urdf", proj / "robot" / "quad.urdf")
-        shutil.copy(exp / "bom.json", proj / "bom.json")
-        shutil.copy(exp / "software" / "gait_controller.py", proj / "control" / "gait_controller.py")
-        shutil.copy(exp / "software" / "controller" / "policy_params.json", proj / "control" / "policy_params.json")
-        print(f"  reused customer robot from {exp.name} (URDF + BOM + gait controller)")
-    else:
-        print("  no exported quad found; run the app to generate one. Writing a minimal stand-in URDF.")
-        (proj / "robot" / "quad.urdf").write_text(_MINIMAL_URDF, encoding="utf-8")
 
-    # a CAD mesh the customer shipped (reuse a real STL Virturoid emitted)
-    stl = next((ROOT / "build").rglob("*.stl"), None)
+def assemble_customer_folder(dst: Path) -> Path | None:
+    """The folder a customer would hand over, put together from that export."""
+    exp = _find_quad_export() or _build_quad_export()
+    if exp is None:
+        return None
+    proj = dst / "customer_robot"
+    for sub in ("control", "cad"):
+        (proj / sub).mkdir(parents=True, exist_ok=True)
+    shutil.copy(exp / "robot.xml", proj / "dog.xml")
+    shutil.copy(exp / "bom.json", proj / "bom.json")
+    shutil.copy(exp / "software" / "gait_controller.py", proj / "control" / "gait_controller.py")
+    shutil.copy(exp / "software" / "controller" / "policy_params.json", proj / "control" / "policy_params.json")
+    stl = next((exp / "cad").rglob("*.stl"), None)
     if stl is not None:
         shutil.copy(stl, proj / "cad" / stl.name)
-        print(f"  included a customer CAD mesh: cad/{stl.name}")
-
-    # the plain-english description a customer would actually write
     (proj / "README.txt").write_text(
-        "Optimus internal quadruped 'Lynx'. Aluminum chassis, carbon-fiber legs. Carries a 6 kg sensor payload. "
-        "14-DOF. We want to simulate it, tune the body, and improve our trot controller (control/gait_controller.py).",
-        encoding="utf-8")
+        "Our quadruped 'Lynx'. We want to simulate it, improve our gait controller (control/gait_controller.py), and "
+        "then see how it does with more weight on its back.", encoding="utf-8")
     return proj
 
 
-_MINIMAL_URDF = """<?xml version="1.0"?>
-<robot name="quad_stub"><link name="base"><inertial><mass value="2.0"/>
-<inertia ixx="0.02" iyy="0.02" izz="0.02" ixy="0" ixz="0" iyz="0"/></inertial>
-<collision><geometry><box size="0.3 0.18 0.1"/></geometry></collision></link></robot>"""
+def _walk(m: dict | None) -> str:
+    m = m or {}
+    return f"{m.get('forward_m')} m, {'a credible walk' if m.get('credible') else 'not a credible walk'}"
+
+
+def _tune(call_tool, rid: str, script: str) -> dict:
+    """Run their controller on the robot as it stands, then search for a better one from there."""
+    return call_tool("adopt_control_script", {"robot_id": rid, "script_path": script,
+                                              "generations": 6, "pop": 16, "steps": 800}).get("result", {})
 
 
 def main() -> int:
     from virturoid.services.agent_tools import call_tool
 
-    work = Path(tempfile.mkdtemp(prefix="optimus_"))
+    work = Path(tempfile.mkdtemp(prefix="virturoid_customer_"))
     os.environ.setdefault("VIRTUROID_SESSION_DIR", str(work / "session"))
-    print("1) Assembling the customer drop-folder ...")
-    proj = assemble_customer_folder(work)
-    print(f"   folder: {proj}\n   contents: {[str(p.relative_to(proj)) for p in proj.rglob('*') if p.is_file()]}\n")
 
-    print("2) ingest_project — parse EVERYTHING into one editable robot ...")
-    desc = (proj / "README.txt").read_text()
-    ing = call_tool("ingest_project", {"project_path": str(proj), "description": desc}).get("result", {})
-    rid = ing.get("robot_id")
-    print(f"   robot_id: {rid}")
-    print(f"   materials applied: {[(m['group'], m['material']) for m in ing.get('materials_applied', [])]}")
-    print(f"   payload: {ing.get('payload_kg')} kg | import: {ing.get('import', {}).get('robot_class')} "
-          f"({ing.get('import', {}).get('source')})")
-    print(f"   BOM: {ing.get('bom')} | CAD: {ing.get('cad')}")
-    print(f"   control scripts detected: {[os.path.basename(c) for c in ing.get('control_scripts', [])]}")
-    for n in ing.get("notes", []):
-        print(f"   note: {n}")
+    print("1) The customer's folder")
+    proj = assemble_customer_folder(work)
+    if proj is None:
+        print("   could not build a quadruped to stand in for the customer's robot; see the messages above.")
+        return 1
+    for p in sorted(q for q in proj.rglob("*") if q.is_file()):
+        print(f"   {p.relative_to(proj).as_posix()}")
+
+    print("\n2) Ingest it into one editable robot")
+    ing = call_tool("ingest_project", {"project_path": str(proj),
+                                       "description": (proj / "README.txt").read_text(encoding="utf-8")})
+    ing = ing.get("result", {})
+    rid, scripts = ing.get("robot_id"), ing.get("control_scripts", [])
     if not rid:
-        print("   ingest produced no robot; aborting.", ing.get("warnings"))
+        print("   no robot came out of it:", ing.get("warnings"))
+        return 1
+    print(f"   {rid}: a {ing.get('import', {}).get('robot_class')}")
+    print(f"   controllers found: {[os.path.basename(c) for c in scripts]}")
+    script = next((c for c in scripts if c.endswith(".py")), None)
+    if script is None:
+        print("   no controller was found in the folder, so there is nothing to run.")
         return 1
 
-    print("\n3) verify the ingested robot in sim (baseline) ...")
-    v0 = call_tool("verify_robot", {"robot_id": rid, "mode": "quick"}).get("result", {})
-    print(f"   {v0.get('kind')}: {v0.get('verdict')}")
+    print("\n3) Run their controller in physics, then tune it")
+    first = _tune(call_tool, rid, script)
+    if first.get("error"):
+        print(f"   {first['error']}")
+        return 1
+    print(f"   theirs: {_walk(first.get('utilised'))}\n   tuned:  {_walk(first.get('improved'))}")
+    print(f"   verdict on the tuned robot: "
+          f"{call_tool('verify_robot', {'robot_id': rid, 'mode': 'quick'}).get('result', {}).get('verdict')}")
 
-    print("\n4) AMEND the design — make it carry a heavier 12 kg payload ...")
-    ed = call_tool("edit_robot", {"robot_id": rid, "ops": [{"op": "set_payload", "args": {"payload_kg": 12.0}}]}).get("result", {})
-    d0 = (ed.get("diffs") or [{}])[0]
-    print(f"   set_payload -> load_factor {d0.get('load_factor')}, mass {d0.get('total_mass_kg')} kg, "
-          f"{d0.get('n_joints_upsized')} joints upsized" + (f", WARN: {d0.get('warning')[:60]}" if d0.get('warning') else ""))
+    print(f"\n4) Change the design: {PAYLOAD_KG:g} kg on its back")
+    edit = call_tool("edit_robot", {"robot_id": rid, "ops": [{"op": "set_payload", "args": {"payload_kg": PAYLOAD_KG}}]})
+    before, after = ((edit.get("result", {}).get("diffs") or [{}])[0].get("total_mass_kg") or [None, None])[:2]
+    print(f"   the robot went from {before} to {after} kg")
 
-    print("\n5) adopt_control_script — RUN the customer's controller in sim, then IMPROVE it ...")
-    script = next((c for c in ing.get("control_scripts", []) if c.endswith(".py")), None) \
-        or next((c for c in ing.get("control_scripts", []) if c.endswith(".json")), None)
-    if script is None:
-        print("   no control script detected in the folder; skipping the adopt step.")
-    else:
-        # The ingested robot WALKS (a legged import that can't stand on its own stance is given the same walkable
-        # fanned stance a composed body gets), so the customer's controller runs and improves ON THEIR OWN robot.
-        ad = call_tool("adopt_control_script", {"robot_id": rid, "script_path": script,
-                                                "generations": 6, "pop": 16, "steps": 800}).get("result", {})
-        if ad.get("error"):
-            print(f"   adopt error: {ad['error']}")
-        else:
-            print(f"   parsed control script: {ad.get('control_script')}")
-            print(f"   UTILISED (their controller): {ad.get('utilised')}")
-            print(f"   IMPROVED (our sim tuned it): {ad.get('improved')}")
-            print(f"   -> {ad.get('verdict')}  (gain {ad.get('forward_gain_x')}x)")
-
-    print(f"\nDone. The customer dropped a folder; Virturoid parsed model+BOM+CAD+NLP into one editable robot, "
-          f"amended its design, and ran+improved their controller on their own robot — all measured in real physics."
-          f"\nSession: {work}")
+    print("\n5) The same controller on the heavier robot, then tuned for it")
+    second = _tune(call_tool, rid, script)
+    print(f"   theirs: {_walk(second.get('utilised'))}\n   tuned:  {_walk(second.get('improved'))}")
+    print(f"   verdict on the tuned robot: "
+          f"{call_tool('verify_robot', {'robot_id': rid, 'mode': 'quick'}).get('result', {}).get('verdict')}")
+    print(f"\nEvery number above was measured in physics in this run. Session files: {work}")
     return 0
 
 
