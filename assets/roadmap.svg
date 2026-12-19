@@ -1,0 +1,46 @@
+<svg viewBox="0 0 1000 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roadmap: the simulator and one network with live tasks from words work; a body network for slopes, stairs and objects is being taught now; then new unseen sentences, arms, any robot the simulator builds, and hardware" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="206" rx="12" fill="#0d1117"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#338ced"/>
+    </marker>
+  </defs>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf3">From a simulator to robot intelligence</text>
+  <text x="87" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#3fb950">works</text>
+  <rect x="16" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="87" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Simulator</text>
+  <text x="87" y="146" text-anchor="middle" font-size="13" fill="#a7b0ba">bring, build,</text>
+  <text x="87" y="163" text-anchor="middle" font-size="13" fill="#a7b0ba">verify, export</text>
+  <path d="M161 140 H178" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="252" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#3fb950">works</text>
+  <rect x="181" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.7"/>
+  <text x="252" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">One network</text>
+  <text x="252" y="146" text-anchor="middle" font-size="13" fill="#a7b0ba">motions that add,</text>
+  <text x="252" y="163" text-anchor="middle" font-size="13" fill="#a7b0ba">live tasks in words</text>
+  <path d="M326 140 H343" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="417" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#338ced">now</text>
+  <rect x="346" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#338ced" stroke-width="1.7"/>
+  <text x="417" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Body network</text>
+  <text x="417" y="146" text-anchor="middle" font-size="13" fill="#a7b0ba">slopes, stairs,</text>
+  <text x="417" y="163" text-anchor="middle" font-size="13" fill="#a7b0ba">objects, getting up</text>
+  <path d="M491 140 H508" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="582" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#8b949e">next</text>
+  <rect x="511" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="582" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">New sentences</text>
+  <text x="582" y="146" text-anchor="middle" font-size="13" fill="#a7b0ba">a fourth unseen set,</text>
+  <text x="582" y="163" text-anchor="middle" font-size="13" fill="#a7b0ba">then arms, hands</text>
+  <path d="M656 140 H673" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="747" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#8b949e">then</text>
+  <rect x="676" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="747" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Any robot</text>
+  <text x="747" y="146" text-anchor="middle" font-size="13" fill="#a7b0ba">all the simulator</text>
+  <text x="747" y="163" text-anchor="middle" font-size="13" fill="#a7b0ba">builds or imports</text>
+  <path d="M821 140 H838" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="912" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#8b949e">after that</text>
+  <rect x="841" y="94" width="143" height="92" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="1.7"/>
+  <text x="912" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Hardware</text>
+  <text x="912" y="155" text-anchor="middle" font-size="13" fill="#a7b0ba">a physical robot</text>
+</svg>
