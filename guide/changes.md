@@ -131,6 +131,11 @@ keyframe covered only the robot's joints, so resetting a sorting scene to it dro
 base. And the navigation course's walls had been widened while its floor had not, leaving 0.7 m of void inside
 each long wall, where the planner was free to route. Both are fixed and tested.
 
+**The wheeled base drives in a room.** The package for a two-wheel base has a scene writer of its own. It knew crates and
+zones, and made a 4 cm ball of everything else: the four walls, and the floor, which became a ball in the middle of the
+route. The base drove up onto it and stuck. With the room built as a room, and the same steering, it reaches its goal in
+39 of 40 generated rooms instead of 26.
+
 **The design critique stopped flagging defects that are not there.** A 20-prompt sweep raised 15 false alarms:
 seams measured on bare colliders instead of the drawn body, welded parts missed, a support polygon built from
 foot centres (so every biped "would topple"), and vertical yaw hinges asked to lift the body. The sweep is now
