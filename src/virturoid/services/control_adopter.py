@@ -14,7 +14,7 @@ from __future__ import annotations
 from virturoid.services.gait_search import _HI, _LO, PARAM_NAMES
 
 
-def map_control_params(params: dict) -> dict:
+def map_control_params(params: dict, *, clamp: bool = True) -> dict:
     """Map an imported control program's params into the gait-search space (freq/hip_amp/knee_amp/kp/kd).
     Handles our exported CPG format (frequency_hz + a per-joint amplitude list/dict) and a freeform dict that
     already names gait-search keys. Anything missing falls back to a sensible mid gait so the search still runs.
@@ -38,7 +38,9 @@ def map_control_params(params: dict) -> dict:
     if nonzero:
         out["hip_amp"] = float(nonzero[0])                      # the smaller cyclic amplitude = hip swing
         out["knee_amp"] = float(nonzero[-1])                    # the larger = knee flexion
-    # clamp into the search bounds so an out-of-range imported value can't break the rollout
+    if not clamp:
+        return {k: float(out[k]) for k in PARAM_NAMES}
+    # clamp into the search bounds, so an out-of-range imported value can still start a search
     return {k: float(min(max(out[k], _LO[k]), _HI[k])) for k in PARAM_NAMES}
 
 
@@ -49,10 +51,12 @@ def adopt_control_script(gene, params: dict, *, steps: int = 800, generations: i
     improvement is a CREDIBLE walk that actually beats the imported gait (else we keep the user's controller)."""
     from virturoid.services.gait_search import evaluate_gait, search_gait
 
-    imported = map_control_params(params)
-    used = evaluate_gait(gene, imported, steps=steps)           # run the USER's controller in our sim
+    # THEIR numbers, not ours: clamped to the search bounds first, a 3.45 Hz controller was run at 3.2 Hz and
+    # reported as the customer's (0.53 m and not a walk, against 1.01 m for what they brought, measured 2026-12-18).
+    imported = map_control_params(params, clamp=False)
+    used = evaluate_gait(gene, imported, steps=steps, clip=False)
     res = search_gait(gene, generations=generations, pop=pop, steps=steps, seed=seed,
-                      workers=workers, warm_start=imported)
+                      workers=workers, warm_start=map_control_params(params))
     improved_params = res.best_params
     improved = evaluate_gait(gene, improved_params, steps=steps)
 

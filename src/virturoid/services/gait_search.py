@@ -145,7 +145,8 @@ def reward_features_from_rollout(r: dict) -> dict:
     }
 
 
-def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None, as_shipped: bool = True) -> dict:
+def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None, as_shipped: bool = True,
+                  clip: bool = True) -> dict:
     """Roll out the crawl gait with ``params`` and return {fitness, forward, height_ratio, survived, ...}.
 
     WHAT RUNS IS THE CONTROLLER A PACKAGE SHIPS (``as_shipped=True``, the default since 2026-12-12): the exported
@@ -172,10 +173,13 @@ def evaluate_gait(gene, params: dict, *, steps: int = 1200, reward_fn=None, as_s
     returns exactly what it always did. A caller whose result DECIDES something (adopt / bank / report to a
     customer) must therefore pass a horizon long enough to be judged at — see ``gait_flywheel.fit_gait_for_body``
     for why the search horizon and the judging horizon have to be the SAME number.
+
+    ``clip=False`` runs the numbers as given instead of inside the search's own bounds. Use it to measure somebody
+    else's controller: clamped, it is a different controller with their name on it.
     """
     from virturoid.services.gait_quality import classify, settling
     from virturoid.services.morph_policy import crawl_gait_rollout
-    p = _clip(params)
+    p = _clip(params) if clip else {k: float(params[k]) for k in PARAM_NAMES}
     r = crawl_gait_rollout(gene, steps=steps, freq=p["freq"], hip_amp=p["hip_amp"], knee_amp=p["knee_amp"],
                            kp=p["kp"], kd=p["kd"], record_qpos=True, as_shipped=as_shipped)
     # HOW MUCH PHYSICS THIS ACTUALLY BOUGHT. ``horizon_steps`` is what was ASKED for; this is what was

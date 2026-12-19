@@ -25,6 +25,21 @@ _ANY_MATERIAL = re.compile(r"<material\b[^>]*?/>|<material\b[^>]*?>.*?</material
 _VISUAL_BLOCK = re.compile(r"<visual\b[^>]*>.*?</visual\s*>", re.S)
 _MESH_REF = re.compile(r'<mesh\b[^>]*\bfilename="([^"]+)"[^>]*?(?:/>|>\s*</mesh\s*>)', re.S)
 _MESH_OK = (".stl", ".obj", ".msh")            # formats MuJoCo loads natively
+_INERTIAL_BLOCK = re.compile(r"<inertial\b[^>]*>.*?</inertial\s*>", re.S)
+_SMALLEST_MASS_KG = 1e-6                       # a milligram: below it the number is an exporter's way to say zero
+
+
+_XML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def is_xacro_template(text: str) -> bool:
+    """Does this file still hold macros that only xacro can expand?
+
+    Comments do not count. xacro copies them into the URDF it writes, so a finished URDF often still shows
+    ``<xacro:property`` in one: Unitree's A1, Go1, Aliengo and B1 were refused for that until 2026-12-18.
+    """
+    live = _XML_COMMENT.sub("", text)
+    return "<xacro:" in live or "${" in live
 
 
 def _within(path: Path, root: Path | None) -> bool:
@@ -145,6 +160,8 @@ def repair_urdf_text(text: str, *, mesh_root: Path | None = None) -> tuple[str, 
     2. **``package://`` mesh URIs** — resolved to a real file under ``mesh_root`` when one exists, otherwise
        left for MuJoCo's missing-mesh tolerance. Reported either way.
     3. **``<gazebo>`` / ``<transmission>`` blocks** — simulator-plugin metadata MuJoCo doesn't model; stripped.
+    4. **An ``<inertial>`` too small to simulate**: CAD exporters write 1e-15 kg for a part nobody weighed (the
+       lidar on Unitree's B2), and MuJoCo refuses the whole robot for it. Removed, so the link weighs nothing.
     """
     repairs: list[dict] = []
 
@@ -187,6 +204,24 @@ def repair_urdf_text(text: str, *, mesh_root: Path | None = None) -> tuple[str, 
                                   f"referenced them inline, and dropped {extra_dropped['n']} extra <material> "
                                   f"stuffed into single <visual> elements (MuJoCo allows one per visual); "
                                   f"rendering unchanged"})
+
+    weightless: list[str] = []
+
+    def _drop_if_weightless(m: re.Match) -> str:
+        mass = re.search(r'<mass\b[^>]*\bvalue\s*=\s*"([^"]+)"', m.group(0))
+        try:
+            if mass is None or not 0.0 < float(mass.group(1)) < _SMALLEST_MASS_KG:
+                return m.group(0)
+        except ValueError:
+            return m.group(0)
+        weightless.append(mass.group(1))
+        return ""
+
+    text = _INERTIAL_BLOCK.sub(_drop_if_weightless, text)
+    if weightless:
+        repairs.append({"kind": "weightless_inertial", "count": len(weightless),
+                        "detail": f"removed {len(weightless)} <inertial> block(s) that declare a mass MuJoCo cannot "
+                                  f"simulate ({', '.join(weightless[:4])} kg)"})
 
     # MESHES (I1): resolve package://+relative paths, convert DAE→OBJ, and box a MISSING/unloadable mesh so an
     # as-published Franka/KUKA/a1 ingests instead of hard-failing on the first "Error opening file".
@@ -329,7 +364,7 @@ def import_model(path: str) -> dict:
             # REPAIR FIRST (P0): a raw customer URDF (Go2!) may not compile. Try as-is, and on failure run the
             # deterministic repair pass and retry — so a clean file is untouched but a real one still loads.
             raw = p.read_text(encoding="utf-8")
-            if "<xacro:" in raw or "${" in raw:                    # a xacro TEMPLATE, not a URDF — can't repair it
+            if is_xacro_template(raw):                             # a xacro TEMPLATE, not a URDF: can't repair it
                 return {"ok": False, "repairs": [],
                         "note": "this is a xacro template with unexpanded macros (${...} / <xacro:...>), not a "
                                 "loadable URDF. Expand it first: `ros2 run xacro xacro robot.urdf.xacro "

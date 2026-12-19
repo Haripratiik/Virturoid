@@ -123,6 +123,9 @@ FAST: tuple[Gate, ...] = (
     Gate("tests/test_gl_backend.py",
          "2026-12-18: on Linux with no display the second picture aborted Python, so an agent's session died on "
          "its second edit. The headless backend was chosen after MuJoCo had already read MUJOCO_GL."),
+    Gate("tests/test_published_urdfs_import.py",
+         "2026-12-18: of nine quadruped URDFs from Unitree, six were refused and three came in as arms bolted to a "
+         "table at about half their weight; and a customer's controller was reported at a frequency it does not run at."),
     Gate("tests/test_moat_panel.py",
          "The Memory tab's read model. It renders a currently-unflattering bank (1 of 101 rows gated, dominant "
          "recall kind negative); a surface that can only render wins would be worse than no surface."),

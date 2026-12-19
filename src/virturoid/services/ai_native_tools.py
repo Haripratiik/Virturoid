@@ -2309,7 +2309,7 @@ def _import_provenance(gene) -> dict | None:
     return {"source": str(meta.get("imported_from")),
             "mass_from_source": str(meta.get("mass_source") or "") == "source_model",
             "torque_from_source": str(meta.get("torque_source") or "") == "source_model",
-            "declared_rest_pose": meta.get("rest_pose_source")}
+            "declared_rest_pose": None if meta.get("rest_pose_computed") else meta.get("rest_pose_source")}
 
 
 def _controller_free_facts(gene, *, hold_steps: int = 1200) -> dict:
