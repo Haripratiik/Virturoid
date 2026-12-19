@@ -7,8 +7,10 @@ deterministic test expectations. Set before any virturoid import resolves a back
 
 import atexit
 import os
+import runpy
 import shutil
 import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -96,6 +98,28 @@ os.environ.setdefault("VIRTUROID_GAIT_FIT_BUDGET_S", "0")
 # the CI runner that loaded glfw, which cannot draw there, and every later test that asks for a picture got none.
 # The package makes this choice when it is imported, so import it here, ahead of every test module.
 import virturoid  # noqa: E402,F401
+
+# ---------------------------------------------------------------- one part of the suite
+#
+# The whole suite is two and a half hours on one CI machine, so CI runs it on five, each with its own ``--part N/5``.
+# Every part still imports every test module. Dozens of them switch the gait hints off while they are imported, and
+# the rest of the suite has always run under that.
+_PARTS = runpy.run_path(str(Path(__file__).resolve().parent.parent / "scripts" / "suite_parts.py"))
+
+
+def pytest_addoption(parser):
+    parser.addoption("--part", type=_PARTS["part"], metavar="N/M",
+                     help="run only the N-th of M parts of the suite, which take about as long as each other")
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--part") is None:
+        return
+    n, of = config.getoption("--part")
+    file_of = {item: item.nodeid.split("::")[0] for item in items}
+    mine = set(_PARTS["split"](file_of.values(), of)[n - 1])
+    config.hook.pytest_deselected(items=[item for item in items if file_of[item] not in mine])
+    items[:] = [item for item in items if file_of[item] in mine]
 
 
 def pytest_configure(config):

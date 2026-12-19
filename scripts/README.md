@@ -17,6 +17,7 @@ few lines that say what it does and how to call it.
 | Script | What it does |
 |---|---|
 | [`ci_gate.py`](ci_gate.py) | The tests every change must pass. `list` shows the failure each one exists to catch |
+| [`suite_parts.py`](suite_parts.py) | Splits the full test suite into parts that take about as long, for `python -m pytest --part 2/5` and for CI |
 | [`design_bench.py`](design_bench.py) | Scores designs for a fixed set of prompts, family by family |
 | [`verify_gait.py`](verify_gait.py) | Judges a walk over the whole run, and renders it |
 | [`audit_gait_bank.py`](audit_gait_bank.py), [`bank_provenance.py`](bank_provenance.py), [`moat_status.py`](moat_status.py) | What is in the memory, where it came from and whether it still works |
