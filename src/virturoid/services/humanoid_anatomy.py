@@ -64,8 +64,52 @@ def _torso_module(z0, z1, hx, hy, *, chamfer, fillet_frac=0.16, vents=0):
     return geo
 
 
+#: Rubber fingertip pads, as one row of the compiler's declared per-link contact table (``_contact_attrs``):
+#: grippy (friction 1.5), stiff (a 4 ms contact time constant, two physics steps) and hard (impedance 0.999 to
+#: 0.9999, so a pad gives way only a fraction of a millimetre under the grip force). Measured on a cloth pinch:
+#: under MuJoCo's default 20 ms contact, fingers closing on a corner passed through each other when the lift
+#: released them and trapped the cloth between them instead of squeezing it; at impedance 0.95 to 0.99 the
+#: fingers sank into the cloth while they pressed it, held less of it (36 of 121 vertices lifted against 54) and
+#: left it hooked on both outer fingers after they opened.
+_FINGER_PAD = {"friction": [1.5, 0.005, 0.0001], "condim": 3, "priority": 1, "solref": [0.004, 1.0],
+               "solimp": [0.999, 0.9999, 0.0001, 0.5, 2.0], "solmix": 1.0, "margin": 0.0, "gap": 0.0}
+
+
+def _gripper(side: str, H: float, *, parent: str, length: float, mass: float, is_ee: bool) -> list[GeneSegment]:
+    """A two-joint wrist and a parallel gripper, the same length and mass as the welded hand they replace: a short
+    wrist link that pitches about the elbow's axis, a housing that rolls about its own long axis, and two fingers
+    sliding toward each other along the housing's y. The roll is what lets the fingers close square to what they
+    grip: without it the hand's heading follows the shoulder roll, and reaching in front of the chest turned the
+    fingers 18 to 36 degrees off the line they were meant to close along. Open, the finger faces stand 0.28 H
+    apart (58 mm at the default H); fully closed, they meet on the centre line."""
+    fin_len, fin_x, fin_y, fin_off, fin_mass = 0.29 * H, 0.05 * H, 0.03 * H, 0.17 * H, 0.03
+    wrist_len, wrist_r, wrist_mass = 0.12 * H, 0.16 * H, 0.08
+    body_len, hx, hy = length - fin_len - wrist_len, 0.11 * H, 0.22 * H
+    wrist = GeneSegment(
+        name=f"{side}_wrist", parent=parent, shape="capsule", length_m=wrist_len, radius_m=wrist_r,
+        mass_kg=wrist_mass, joint_type="revolute", joint_axis=(0, 1, 0), joint_lower=-1.6, joint_upper=1.6,
+        actuator_torque_nm=6.0, geometry=_mech_link(wrist_len, wrist_r))
+    housing = GeneSegment(
+        name=f"{side}_hand", parent=f"{side}_wrist", shape="box", length_m=body_len, radius_m=hx,
+        mass_kg=mass - 2 * fin_mass - wrist_mass, joint_type="revolute", joint_axis=(0, 0, 1), joint_lower=-2.6,
+        joint_upper=2.6, actuator_torque_nm=3.0, is_end_effector=is_ee, cross_section=(hx, hy),
+        geometry={"family": "extrude", "height": round(body_len, 4), "fillet": round(0.25 * hx, 4),
+                  "chamfer": round(0.2 * hx, 5), "profile": [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]]})
+    fingers = [GeneSegment(
+        name=f"{side}_finger_{tag}", parent=f"{side}_hand", shape="box", length_m=fin_len, radius_m=fin_x,
+        mass_kg=fin_mass, joint_type="prismatic", joint_axis=(0.0, -sgn, 0.0), joint_lower=0.0,
+        joint_upper=round(fin_off - fin_y, 5), mount_offset=(0.0, sgn * fin_off, 0.0), actuator_torque_nm=12.0,
+        cross_section=(fin_x, fin_y),
+        geometry={"family": "extrude", "height": round(fin_len, 4), "fillet": round(0.3 * fin_y, 4),
+                  "chamfer": round(0.2 * fin_y, 5),
+                  "profile": [[-fin_x, -fin_y], [fin_x, -fin_y], [fin_x, fin_y], [-fin_x, fin_y]]})
+        for tag, sgn in (("a", 1.0), ("b", -1.0))]
+    return [wrist, housing, *fingers]
+
+
 def build_anthropometric_humanoid(H: float = 0.205, *, dims: dict | None = None,
-                                  balance_dof: bool = False) -> RobotGene:
+                                  balance_dof: bool = False, shoulder_dof: bool = False,
+                                  upper_body: bool = False, grippers: bool = False) -> RobotGene:
     """Generate an original humanoid from head-canon proportions. ``H`` = head height (m); total stature
     ~7.7 H. Default 8 actuated DOF (hips+knees, shoulders+elbows); welded head/hands/feet add anatomy, not DOF.
     Default rest pose (all joints 0) stands with arms hanging to mid-thigh and feet flat — a real stance.
@@ -79,7 +123,25 @@ def build_anthropometric_humanoid(H: float = 0.205, *, dims: dict | None = None,
     ``dims`` (optional, metres) NUDGES individual segment LENGTHS away from the head-canon default so the LLM
     intent can ask for unusual proportions (a long-reach arm, a compact torso) WITHOUT touching radii/axes/
     geometry — keys: torso_mm, upper_arm_mm, forearm_mm, thigh_mm, shin_mm. Radii stay H-proportional, so a
-    nudged limb just gets longer/shorter; absent keys keep the canon default (so the body is byte-identical)."""
+    nudged limb just gets longer/shorter; absent keys keep the canon default (so the body is byte-identical).
+
+    ``shoulder_dof`` adds a shoulder ROLL to each arm (8 -> 10 DOF). The default shoulder is one pitch joint and
+    the elbow turns about the same sideways axis, so each hand moves in its own vertical plane and the hands
+    never meet (measured: 0.57 m apart at rest, 0.20 m at their closest). With the roll the arm can be raised
+    forward and then swung toward the midline, which clapping, a two-handed hold and folding all need. A short
+    pitch link carries the existing pitch joint and the upper arm turns on the roll; the upper arm is shortened
+    by that link and loses its mass, so the arm's length, mass and rest pose are the default arm's.
+
+    ``upper_body`` builds the torso, head and arms only, welded on a stand at the pelvis height of the full body
+    (``base_mount="table"``, ``base_height_m = 4 H``): a two-armed station for arm tasks, with no legs to balance.
+
+    ``grippers`` replaces each welded hand with a two-joint wrist (pitch, then roll) and a parallel gripper of the
+    same length and mass (:func:`_gripper`), whose fingertip pads declare their contact model: 6 more actuators
+    per pair of arms with ``upper_body``. The housing keeps the hand's name, so anything that finds the hands
+    still does. Folding needs all of it: a pinch to take hold of the cloth, a pitch so the fingers can point down
+    at the table at more than one reach, and a roll so they close square to the cloth's edge.
+
+    Default False for all three, so every existing humanoid is byte-identical."""
     d = dims or {}
     seg: list[GeneSegment] = []
 
@@ -128,16 +190,32 @@ def build_anthropometric_humanoid(H: float = 0.205, *, dims: dict | None = None,
     for side, sy in (("l", 1.0), ("r", -1.0)):
         # shoulders sit WIDER than the hips and the arm ABDUCTS ~13deg outward (mount_euler tilt about +x) so it
         # hangs clear of the thigh instead of clipping into it; straight-down (_DOWN) put the arm into the leg.
-        seg.append(GeneSegment(name=f"{side}_uparm", parent="torso", shape="capsule", length_m=up_len,
-                               radius_m=up_r, mass_kg=1.8, joint_type="revolute", joint_axis=(0, 1, 0),
-                               joint_lower=-3.0, joint_upper=3.0, actuator_torque_nm=18.0,
-                               mount_offset=(0.0, sy * sh_y * 0.88, shoulder_z),
-                               mount_euler=(math.pi + sy * 0.17, 0.0, 0.0),
-                               geometry=_mech_link(up_len, up_r, vented=True)))
+        sh_mount, sh_euler = (0.0, sy * sh_y * 0.88, shoulder_z), (math.pi + sy * 0.17, 0.0, 0.0)
+        if shoulder_dof:
+            pitch_len, pitch_mass = 0.18 * H, 0.4
+            seg.append(GeneSegment(name=f"{side}_shoulder", parent="torso", shape="capsule", length_m=pitch_len,
+                                   radius_m=up_r, mass_kg=pitch_mass, joint_type="revolute", joint_axis=(0, 1, 0),
+                                   joint_lower=-3.0, joint_upper=3.0, actuator_torque_nm=18.0,
+                                   mount_offset=sh_mount, mount_euler=sh_euler,
+                                   geometry=_mech_link(pitch_len, up_r)))
+            seg.append(GeneSegment(name=f"{side}_uparm", parent=f"{side}_shoulder", shape="capsule",
+                                   length_m=up_len - pitch_len, radius_m=up_r, mass_kg=1.8 - pitch_mass,
+                                   joint_type="revolute", joint_axis=(1, 0, 0), joint_lower=-1.6, joint_upper=1.6,
+                                   actuator_torque_nm=18.0,
+                                   geometry=_mech_link(up_len - pitch_len, up_r, vented=True)))
+        else:
+            seg.append(GeneSegment(name=f"{side}_uparm", parent="torso", shape="capsule", length_m=up_len,
+                                   radius_m=up_r, mass_kg=1.8, joint_type="revolute", joint_axis=(0, 1, 0),
+                                   joint_lower=-3.0, joint_upper=3.0, actuator_torque_nm=18.0,
+                                   mount_offset=sh_mount, mount_euler=sh_euler,
+                                   geometry=_mech_link(up_len, up_r, vented=True)))
         seg.append(GeneSegment(name=f"{side}_forearm", parent=f"{side}_uparm", shape="capsule",
                                length_m=fore_len, radius_m=fore_r, mass_kg=1.0, joint_type="revolute",
                                joint_axis=(0, 1, 0), joint_lower=-2.6, joint_upper=0.0, actuator_torque_nm=12.0,
                                geometry=_mech_link(fore_len, fore_r)))
+        if grippers:
+            seg.extend(_gripper(side, H, parent=f"{side}_forearm", length=hand_len, mass=0.4, is_ee=(side == "r")))
+            continue
         seg.append(GeneSegment(name=f"{side}_hand", parent=f"{side}_forearm", shape="capsule",
                                length_m=hand_len, radius_m=hand_r, mass_kg=0.4, joint_type=None,
                                is_end_effector=(side == "r"),
@@ -151,7 +229,7 @@ def build_anthropometric_humanoid(H: float = 0.205, *, dims: dict | None = None,
     shin_len = float(d.get("shin_mm") or 1.75 * H)
     thigh_r, shin_r, ankle_r = 0.40 * H, 0.30 * H, 0.21 * H
     hip_len = 0.25 * H                                          # a short HIP-ROLL block between torso and thigh
-    for side, sy in (("l", 1.0), ("r", -1.0)):
+    for side, sy in (() if upper_body else (("l", 1.0), ("r", -1.0))):
         thigh_parent, thigh_mount, thigh_euler = "torso", (0.0, sy * hip_y * 0.74, -torso_len), _DOWN
         if balance_dof:
             # HIP-ROLL (plan v4 P2): a roll DOF about the forward (+x) axis = hip abduction/adduction, the lateral
@@ -185,6 +263,14 @@ def build_anthropometric_humanoid(H: float = 0.205, *, dims: dict | None = None,
                                geometry={"family": "sole", "length": foot_len, "width": foot_w,
                                          "height": foot_h, "heel": 0.30 * H}))
 
-    return RobotGene(id="humanoid_anthropometric", species="humanoid.anthropometric",
+    ee = "gripper" if grippers else "none"
+    tag = "_grippers" if grippers else ""
+    meta = ({"source_contacts": {f"{s}_finger_{f}": dict(_FINGER_PAD) for s in ("l", "r") for f in ("a", "b")}}
+            if grippers else {})
+    if upper_body:
+        return RobotGene(id=f"humanoid_anthropometric_upper{tag}", species="humanoid.upper_body",
+                         robot_class="humanoid", segments=seg, base_mount="table", base_height_m=round(4.0 * H, 4),
+                         end_effector_type=ee, metadata=meta)
+    return RobotGene(id=f"humanoid_anthropometric{tag}", species="humanoid.anthropometric",
                      robot_class="humanoid", segments=seg, base_mount="free",
-                     end_effector_type="none", metadata={})
+                     end_effector_type=ee, metadata=meta)
