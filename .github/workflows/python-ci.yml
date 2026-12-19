@@ -100,8 +100,18 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install simulation stack
-        # JAX is here for the two reward tests this tier enforces; without it they skip and the audit fails.
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim]" "jax>=0.4"
+        # JAX and OpenUSD are here for tests this tier enforces: without them two reward tests and thirteen
+        # Isaac export tests skip.
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,sim,isaac]" "jax>=0.4"
+      # One test in this tier walks a real robot. Two folders of the Menagerie (about 40 MB) instead of all of it.
+      - name: Fetch the real robots this tier walks
+        run: |
+          D=~/.cache/robot_descriptions/mujoco_menagerie
+          mkdir -p "$D" && cd "$D" && git init -q
+          git remote add origin https://github.com/google-deepmind/mujoco_menagerie.git
+          git sparse-checkout set unitree_go2 anybotics_anymal_c
+          git fetch -q --depth 1 --filter=blob:none origin "$MENAGERIE_COMMIT"
+          git checkout -q FETCH_HEAD
       # Printed BEFORE the run so the limits are in the log of every job, pass or fail, rather than in a
       # document that only gets read after an incident.
       - name: What this gate enforces, and what it misses
@@ -183,7 +193,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgles2 libgl1-mesa-dri
           python -m pip install --upgrade pip
-          python -m pip install -e ".[test,sim,web]" "jax>=0.4"
+          python -m pip install -e ".[test,sim,web,isaac]" "jax>=0.4"
       - name: Cache the MuJoCo Menagerie checkout
         id: menagerie
         uses: actions/cache@v4
