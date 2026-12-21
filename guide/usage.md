@@ -108,7 +108,7 @@ cd frontend && npm install && npm run dev      # http://localhost:5173/studio/, 
 npm run build                                  # what the server ships
 ```
 
-The older build console is at `/legacy`. [`site/`](../site) is the marketing site and not part of the app.
+The older build console is at `/legacy`.
 
 ## The command line
 
