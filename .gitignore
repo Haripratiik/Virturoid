@@ -118,5 +118,5 @@ clone2_*.txt
 ci-gate-*.xml
 suite-part-*.xml
 
-# Working notes for the website
-site/SCROLL_ROBOT_PLAN.md
+# The marketing website is kept out of the public repo
+site/
